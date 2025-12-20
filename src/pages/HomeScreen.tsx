@@ -23,7 +23,7 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
 
   return (
     <div 
-      className={`rounded-2xl py-4 px-3 cursor-pointer group animate-fade-up h-[96px] ${bgColor}`}
+      className={`rounded-2xl py-5 px-4 cursor-pointer group animate-fade-up h-[100px] ${bgColor}`}
       style={{ animationDelay: delay }}
       onClick={() => navigate(path)}
     >
@@ -35,15 +35,15 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
             className="w-12 h-12 object-contain group-hover:scale-110 transition-transform duration-300"
           />
         </div>
-        <div className="flex-1 min-w-0 flex flex-col justify-center items-start h-full">
+        <div className="flex-1 min-w-0 flex flex-col justify-center h-full">
           <h3 className="text-sm font-semibold text-foreground leading-tight">{title}</h3>
           <p className="text-xs text-muted-foreground leading-snug mt-0.5 line-clamp-2">{description}</p>
           <Button 
             variant="default" 
             size="sm" 
-            className="mt-1.5 h-6 px-3 text-xs rounded-full w-fit bg-gray-800 hover:bg-gray-900 text-white"
+            className="mt-1.5 h-6 px-3 text-xs rounded-full w-fit bg-slate-700 hover:bg-slate-800 text-white"
           >
-            Apply
+            <span className="w-full text-center">Submit Application</span>
           </Button>
         </div>
       </div>
@@ -61,7 +61,7 @@ const PersonCard = ({ name, image }: PersonCardProps) => (
     <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-gray-200">
       <img src={image} alt={name} className="w-full h-full object-cover" />
     </div>
-    <span className="text-xs font-medium bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full text-center flex items-center justify-center min-h-[28px]">
+    <span className="text-xs font-medium bg-gray-800 text-white px-3 py-1.5 rounded-full text-center flex items-center justify-center min-h-[28px]">
       {name}
     </span>
   </div>
@@ -77,7 +77,7 @@ const ResortCard = ({ name, logo }: ResortCardProps) => (
     <div className="w-20 h-20 rounded-full overflow-hidden bg-white border border-gray-200 flex items-center justify-center p-2">
       <img src={logo} alt={name} className="w-full h-full object-contain" />
     </div>
-    <span className="text-xs font-medium bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full text-center flex items-center justify-center min-h-[28px]">
+    <span className="text-xs font-medium bg-gray-800 text-white px-3 py-1.5 rounded-full text-center flex items-center justify-center min-h-[28px]">
       {name}
     </span>
   </div>
@@ -142,14 +142,14 @@ const HomeScreen = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Professional Header */}
-      <header className="bg-gray-800 px-4 py-3 animate-fade-up" style={{ animationDelay: "0.1s" }}>
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full overflow-hidden bg-white flex items-center justify-center flex-shrink-0">
+      <header className="bg-gradient-to-r from-slate-800 to-slate-700 px-4 py-4 animate-fade-up shadow-lg" style={{ animationDelay: "0.1s" }}>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-lg overflow-hidden bg-white flex items-center justify-center flex-shrink-0 shadow-md">
             <img src={banjaraLogo} alt="Banjara" className="w-full h-full object-cover" />
           </div>
           <div className="flex-1">
-            <h1 className="text-lg font-display font-bold text-white leading-tight">Banjara</h1>
-            <p className="text-xs text-gray-300">Set Up My Hotel</p>
+            <h1 className="text-xl font-display font-bold text-white leading-tight tracking-wide">Banjara</h1>
+            <p className="text-sm text-slate-300 font-medium">Set Up My Hotel</p>
           </div>
         </div>
       </header>
