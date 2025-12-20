@@ -6,10 +6,34 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Filter, Eye, Download, User } from "lucide-react";
+import { Search, Filter, Eye, Download, User, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+type JobSeekerStatus = "New" | "Contacted" | "Closed";
+
+interface JobSeeker {
+  id: number;
+  photo: string | null;
+  name: string;
+  age: string;
+  location: string;
+  profile: string;
+  experience: string;
+  phone: string;
+  lastSalary: string;
+  expectedSalary: string;
+  resume: string | null;
+  date: string;
+  status: JobSeekerStatus;
+}
 
 // Mock data with full form fields
-const mockJobSeekers = [
+const initialJobSeekers: JobSeeker[] = [
   { 
     id: 1, 
     photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
@@ -87,20 +111,27 @@ const mockJobSeekers = [
   },
 ];
 
-type Status = "New" | "Contacted" | "Closed";
+const jobSeekerStatuses: JobSeekerStatus[] = ["New", "Contacted", "Closed"];
 
-const statusColors: Record<Status, string> = {
-  New: "bg-primary text-primary-foreground",
-  Contacted: "bg-accent text-accent-foreground",
-  Closed: "bg-muted text-muted-foreground",
+const statusColors: Record<JobSeekerStatus, string> = {
+  New: "bg-blue-500 text-white",
+  Contacted: "bg-amber-500 text-white",
+  Closed: "bg-gray-500 text-white",
 };
 
 const AdminJobSeekers = () => {
+  const [jobSeekers, setJobSeekers] = useState<JobSeeker[]>(initialJobSeekers);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [selectedSeeker, setSelectedSeeker] = useState<typeof mockJobSeekers[0] | null>(null);
+  const [selectedSeeker, setSelectedSeeker] = useState<JobSeeker | null>(null);
 
-  const filteredSeekers = mockJobSeekers.filter((seeker) => {
+  const handleStatusChange = (id: number, newStatus: JobSeekerStatus) => {
+    setJobSeekers(prev => prev.map(seeker => 
+      seeker.id === id ? { ...seeker, status: newStatus } : seeker
+    ));
+  };
+
+  const filteredSeekers = jobSeekers.filter((seeker) => {
     const matchesSearch = seeker.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           seeker.location.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === "all" || seeker.status === statusFilter;
@@ -111,7 +142,7 @@ const AdminJobSeekers = () => {
     <div className="p-6 lg:p-8">
       <div className="mb-8">
         <h1 className="text-2xl lg:text-3xl font-display font-bold text-foreground">Job Seekers</h1>
-        <p className="text-muted-foreground mt-1">{mockJobSeekers.length} total applications</p>
+        <p className="text-muted-foreground mt-1">{jobSeekers.length} total applications</p>
       </div>
 
       {/* Filters */}
@@ -179,9 +210,27 @@ const AdminJobSeekers = () => {
                   <TableCell className="hidden lg:table-cell">{seeker.experience} yrs</TableCell>
                   <TableCell className="hidden xl:table-cell text-muted-foreground">{seeker.phone}</TableCell>
                   <TableCell>
-                    <Badge className={statusColors[seeker.status as Status]}>
-                      {seeker.status}
-                    </Badge>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 p-0">
+                          <Badge className={`${statusColors[seeker.status]} cursor-pointer`}>
+                            {seeker.status}
+                            <ChevronDown className="w-3 h-3 ml-1" />
+                          </Badge>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {jobSeekerStatuses.map((status) => (
+                          <DropdownMenuItem
+                            key={status}
+                            onClick={() => handleStatusChange(seeker.id, status)}
+                            className={seeker.status === status ? "bg-muted" : ""}
+                          >
+                            <Badge className={statusColors[status]}>{status}</Badge>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -261,7 +310,7 @@ const AdminJobSeekers = () => {
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Status</p>
-                  <Badge className={statusColors[selectedSeeker.status as Status]}>
+                  <Badge className={statusColors[selectedSeeker.status]}>
                     {selectedSeeker.status}
                   </Badge>
                 </div>

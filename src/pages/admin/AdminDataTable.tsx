@@ -6,7 +6,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Filter, Eye, Download, Building2 } from "lucide-react";
+import { Search, Filter, Eye, Download, Building2, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+type StaffStatus = "New" | "Contacted" | "Hired" | "Closed";
+type KitchenStatus = "New" | "Processing" | "Delivered" | "Closed";
+type CCGStatus = "New" | "Processing" | "Delivered" | "Closed";
 
 interface BusinessRequirement {
   id: number;
@@ -17,22 +27,28 @@ interface BusinessRequirement {
   phone: string;
   requirements: string;
   date: string;
-  status: "New" | "Contacted" | "Closed";
+  status: string;
 }
 
 interface AdminDataTableProps {
   title: string;
   subtitle: string;
   data: BusinessRequirement[];
+  statuses: string[];
+  statusColors: Record<string, string>;
+  onStatusChange: (id: number, newStatus: string) => void;
 }
 
-const statusColors = {
-  New: "bg-primary text-primary-foreground",
-  Contacted: "bg-accent text-accent-foreground",
-  Closed: "bg-muted text-muted-foreground",
+const defaultStatusColors: Record<string, string> = {
+  New: "bg-blue-500 text-white",
+  Contacted: "bg-amber-500 text-white",
+  Processing: "bg-purple-500 text-white",
+  Hired: "bg-green-500 text-white",
+  Delivered: "bg-emerald-500 text-white",
+  Closed: "bg-gray-500 text-white",
 };
 
-const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
+const AdminDataTable = ({ title, subtitle, data, statuses, statusColors, onStatusChange }: AdminDataTableProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedItem, setSelectedItem] = useState<BusinessRequirement | null>(null);
@@ -71,9 +87,9 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="New">New</SelectItem>
-                <SelectItem value="Contacted">Contacted</SelectItem>
-                <SelectItem value="Closed">Closed</SelectItem>
+                {statuses.map((status) => (
+                  <SelectItem key={status} value={status}>{status}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -114,9 +130,27 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
                   <TableCell className="hidden xl:table-cell text-muted-foreground">{item.phone}</TableCell>
                   <TableCell className="hidden lg:table-cell text-muted-foreground">{item.date}</TableCell>
                   <TableCell>
-                    <Badge className={statusColors[item.status]}>
-                      {item.status}
-                    </Badge>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 p-0">
+                          <Badge className={`${statusColors[item.status] || defaultStatusColors[item.status]} cursor-pointer`}>
+                            {item.status}
+                            <ChevronDown className="w-3 h-3 ml-1" />
+                          </Badge>
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {statuses.map((status) => (
+                          <DropdownMenuItem
+                            key={status}
+                            onClick={() => onStatusChange(item.id, status)}
+                            className={item.status === status ? "bg-muted" : ""}
+                          >
+                            <Badge className={statusColors[status] || defaultStatusColors[status]}>{status}</Badge>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -180,7 +214,7 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Status</p>
-                  <Badge className={statusColors[selectedItem.status]}>
+                  <Badge className={statusColors[selectedItem.status] || defaultStatusColors[selectedItem.status]}>
                     {selectedItem.status}
                   </Badge>
                 </div>
@@ -201,7 +235,15 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
 };
 
 // Staff Requirements with full data
-const staffData: BusinessRequirement[] = [
+const staffStatuses: StaffStatus[] = ["New", "Contacted", "Hired", "Closed"];
+const staffStatusColors: Record<string, string> = {
+  New: "bg-blue-500 text-white",
+  Contacted: "bg-amber-500 text-white",
+  Hired: "bg-green-500 text-white",
+  Closed: "bg-gray-500 text-white",
+};
+
+const initialStaffData: BusinessRequirement[] = [
   { 
     id: 1, 
     photo: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=150&h=150&fit=crop",
@@ -237,16 +279,37 @@ const staffData: BusinessRequirement[] = [
   },
 ];
 
-export const AdminStaff = () => (
-  <AdminDataTable 
-    title="Staff Requirements" 
-    subtitle={`${staffData.length} total requirements`}
-    data={staffData}
-  />
-);
+export const AdminStaff = () => {
+  const [staffData, setStaffData] = useState<BusinessRequirement[]>(initialStaffData);
+
+  const handleStatusChange = (id: number, newStatus: string) => {
+    setStaffData(prev => prev.map(item => 
+      item.id === id ? { ...item, status: newStatus } : item
+    ));
+  };
+
+  return (
+    <AdminDataTable 
+      title="Staff Requirements" 
+      subtitle={`${staffData.length} total requirements`}
+      data={staffData}
+      statuses={staffStatuses}
+      statusColors={staffStatusColors}
+      onStatusChange={handleStatusChange}
+    />
+  );
+};
 
 // Kitchen Equipment with full data
-const kitchenData: BusinessRequirement[] = [
+const kitchenStatuses: KitchenStatus[] = ["New", "Processing", "Delivered", "Closed"];
+const kitchenStatusColors: Record<string, string> = {
+  New: "bg-blue-500 text-white",
+  Processing: "bg-purple-500 text-white",
+  Delivered: "bg-emerald-500 text-white",
+  Closed: "bg-gray-500 text-white",
+};
+
+const initialKitchenData: BusinessRequirement[] = [
   { 
     id: 1, 
     photo: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=150&h=150&fit=crop",
@@ -271,16 +334,37 @@ const kitchenData: BusinessRequirement[] = [
   },
 ];
 
-export const AdminKitchen = () => (
-  <AdminDataTable 
-    title="Kitchen Equipment" 
-    subtitle={`${kitchenData.length} total requirements`}
-    data={kitchenData}
-  />
-);
+export const AdminKitchen = () => {
+  const [kitchenData, setKitchenData] = useState<BusinessRequirement[]>(initialKitchenData);
+
+  const handleStatusChange = (id: number, newStatus: string) => {
+    setKitchenData(prev => prev.map(item => 
+      item.id === id ? { ...item, status: newStatus } : item
+    ));
+  };
+
+  return (
+    <AdminDataTable 
+      title="Kitchen Equipment" 
+      subtitle={`${kitchenData.length} total requirements`}
+      data={kitchenData}
+      statuses={kitchenStatuses}
+      statusColors={kitchenStatusColors}
+      onStatusChange={handleStatusChange}
+    />
+  );
+};
 
 // CCG Requirements with full data
-const ccgData: BusinessRequirement[] = [
+const ccgStatuses: CCGStatus[] = ["New", "Processing", "Delivered", "Closed"];
+const ccgStatusColors: Record<string, string> = {
+  New: "bg-blue-500 text-white",
+  Processing: "bg-purple-500 text-white",
+  Delivered: "bg-emerald-500 text-white",
+  Closed: "bg-gray-500 text-white",
+};
+
+const initialCCGData: BusinessRequirement[] = [
   { 
     id: 1, 
     photo: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=150&h=150&fit=crop",
@@ -301,7 +385,7 @@ const ccgData: BusinessRequirement[] = [
     phone: "+91 98765 43211", 
     requirements: "itc_ccg.pdf",
     date: "2024-01-14", 
-    status: "Contacted" 
+    status: "Processing" 
   },
   { 
     id: 3, 
@@ -312,16 +396,29 @@ const ccgData: BusinessRequirement[] = [
     phone: "+91 98765 43212", 
     requirements: "marriott_ccg.pdf",
     date: "2024-01-13", 
-    status: "Closed" 
+    status: "Delivered" 
   },
 ];
 
-export const AdminCCG = () => (
-  <AdminDataTable 
-    title="CCG Requirements" 
-    subtitle={`${ccgData.length} Cutlery, Crockery & Glassware requirements`}
-    data={ccgData}
-  />
-);
+export const AdminCCG = () => {
+  const [ccgData, setCCGData] = useState<BusinessRequirement[]>(initialCCGData);
+
+  const handleStatusChange = (id: number, newStatus: string) => {
+    setCCGData(prev => prev.map(item => 
+      item.id === id ? { ...item, status: newStatus } : item
+    ));
+  };
+
+  return (
+    <AdminDataTable 
+      title="CCG Requirements" 
+      subtitle={`${ccgData.length} Cutlery, Crockery & Glassware requirements`}
+      data={ccgData}
+      statuses={ccgStatuses}
+      statusColors={ccgStatusColors}
+      onStatusChange={handleStatusChange}
+    />
+  );
+};
 
 export default AdminDataTable;
