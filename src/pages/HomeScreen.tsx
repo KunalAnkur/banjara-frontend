@@ -41,9 +41,9 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
           <Button 
             variant="default" 
             size="sm" 
-            className="mt-1.5 h-6 px-3 text-xs rounded-full w-fit bg-slate-700 hover:bg-slate-800 text-white"
+            className="mt-1.5 h-6 px-4 text-xs rounded-full bg-slate-700 hover:bg-slate-800 text-white"
           >
-            <span className="w-full text-center">Submit Application</span>
+            Apply
           </Button>
         </div>
       </div>
@@ -74,8 +74,8 @@ interface ResortCardProps {
 
 const ResortCard = ({ name, logo }: ResortCardProps) => (
   <div className="flex flex-col items-center gap-2 min-w-[100px]">
-    <div className="w-20 h-20 rounded-full overflow-hidden bg-white border border-gray-200 flex items-center justify-center p-2">
-      <img src={logo} alt={name} className="w-full h-full object-contain" />
+    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-gray-200">
+      <img src={logo} alt={name} className="w-full h-full object-cover" />
     </div>
     <span className="text-xs font-medium bg-slate-700 text-white px-3 py-1.5 rounded-full text-center flex items-center justify-center w-[90px] h-[32px] whitespace-nowrap overflow-hidden text-ellipsis">
       {name}

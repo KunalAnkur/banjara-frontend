@@ -3,7 +3,6 @@ import { useNavigate, useLocation, Outlet } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { 
   LayoutDashboard, 
-  BarChart3, 
   Briefcase, 
   Users, 
   ChefHat, 
@@ -13,6 +12,7 @@ import {
   X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import banjaraLogo from "@/assets/banjara-logo.png";
 
 interface NavItem {
   label: string;
@@ -49,7 +49,12 @@ const AdminLayout = () => {
     <div className="min-h-screen bg-background">
       {/* Mobile Header */}
       <header className="lg:hidden sticky top-0 z-50 bg-card border-b border-border px-4 py-3 flex items-center justify-between">
-        <h1 className="text-lg font-display font-semibold">Banjara Admin</h1>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
+            <img src={banjaraLogo} alt="Banjara" className="w-full h-full object-cover" />
+          </div>
+          <h1 className="text-lg font-display font-semibold">Banjara Admin</h1>
+        </div>
         <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(!sidebarOpen)}>
           {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </Button>
@@ -65,9 +70,14 @@ const AdminLayout = () => {
         >
           <div className="h-full flex flex-col">
             {/* Logo */}
-            <div className="p-6 border-b border-border hidden lg:block">
-              <h1 className="text-xl font-display font-bold text-foreground">Banjara</h1>
-              <p className="text-sm text-muted-foreground">Admin Panel</p>
+            <div className="p-6 border-b border-border hidden lg:flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+                <img src={banjaraLogo} alt="Banjara" className="w-full h-full object-cover" />
+              </div>
+              <div>
+                <h1 className="text-xl font-display font-bold text-foreground">Banjara</h1>
+                <p className="text-sm text-muted-foreground">Admin Panel</p>
+              </div>
             </div>
 
             {/* Navigation */}
