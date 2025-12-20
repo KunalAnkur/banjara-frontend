@@ -22,7 +22,6 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/admin/dashboard" },
-  { label: "Analytics", icon: BarChart3, path: "/admin/analytics" },
   { label: "Job Seekers", icon: Briefcase, path: "/admin/jobs" },
   { label: "Staff Requirements", icon: Users, path: "/admin/staff" },
   { label: "Kitchen Equipment", icon: ChefHat, path: "/admin/kitchen" },

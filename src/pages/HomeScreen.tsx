@@ -23,25 +23,25 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
 
   return (
     <div 
-      className={`rounded-2xl p-4 cursor-pointer group animate-fade-up ${bgColor}`}
+      className={`rounded-2xl p-3 cursor-pointer group animate-fade-up h-[88px] ${bgColor}`}
       style={{ animationDelay: delay }}
       onClick={() => navigate(path)}
     >
-      <div className="flex items-start gap-3">
-        <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-white/50">
+      <div className="flex items-center gap-3 h-full">
+        <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-white/60 flex items-center justify-center">
           <img
             src={image}
             alt={title}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+            className="w-12 h-12 object-contain group-hover:scale-110 transition-transform duration-300"
           />
         </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="text-base font-semibold text-foreground mb-0.5">{title}</h3>
-          <p className="text-sm text-muted-foreground leading-snug">{description}</p>
+        <div className="flex-1 min-w-0 flex flex-col justify-center">
+          <h3 className="text-sm font-semibold text-foreground leading-tight">{title}</h3>
+          <p className="text-xs text-muted-foreground leading-snug mt-0.5 line-clamp-2">{description}</p>
           <Button 
             variant="default" 
             size="sm" 
-            className="mt-2 h-8 px-4 text-sm rounded-full"
+            className="mt-1.5 h-6 px-3 text-xs rounded-full w-fit"
           >
             Apply
           </Button>
@@ -90,35 +90,34 @@ const HomeScreen = () => {
   const categories = [
     {
       title: "Looking For Job ?",
-      description: "Actively seeking new employment opportunities.",
+      description: "Actively seeking new employment opportunities in hospitality.",
       image: jobIllustration,
       path: "/apply/job",
       bgColor: "bg-purple-100",
     },
     {
       title: "Looking For Staff ?",
-      description: "Currently recruiting talented individuals to join our dynamic team.",
+      description: "Recruiting talented individuals for your hospitality business.",
       image: staffIllustration,
       path: "/apply/staff",
       bgColor: "bg-green-100",
     },
     {
       title: "Looking For Kitchen Equipment ?",
-      description: "Explore our extensive range for premium solutions tailored to your culinary needs.",
+      description: "Premium kitchen solutions tailored to your culinary needs.",
       image: kitchenIllustration,
       path: "/apply/kitchen",
       bgColor: "bg-yellow-100",
     },
     {
       title: "Looking For CCG ?",
-      description: "Actively seeking CCG solutions to enhance food presentation and services experience.",
+      description: "Cutlery, Crockery & Glassware for enhanced dining experience.",
       image: ccgIllustration,
       path: "/apply/ccg",
       bgColor: "bg-orange-100",
     },
   ];
 
-  // Placeholder data for occupied people
   const occupiedPeople = [
     { name: "Pankaj Namdev", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face" },
     { name: "Kiran Yadav", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face" },
@@ -126,7 +125,6 @@ const HomeScreen = () => {
     { name: "Rahul Singh", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face" },
   ];
 
-  // Placeholder data for verified resorts
   const verifiedResorts = [
     { name: "Swaram", logo: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=150&h=150&fit=crop" },
     { name: "Rudraksh", logo: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=150&h=150&fit=crop" },
@@ -143,43 +141,48 @@ const HomeScreen = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="px-5 pt-6 pb-4">
-        <div className="flex items-center gap-3 animate-fade-up" style={{ animationDelay: "0.1s" }}>
-          <img src={banjaraLogo} alt="Banjara" className="w-10 h-10 rounded-lg object-contain" />
-          <h1 className="text-xl font-display font-bold text-foreground">Home</h1>
+      {/* Professional Header */}
+      <header className="px-4 pt-4 pb-3 animate-fade-up" style={{ animationDelay: "0.1s" }}>
+        <div className="flex items-center gap-3 bg-card rounded-2xl p-3 shadow-soft border border-border/50">
+          <div className="w-12 h-12 rounded-full overflow-hidden bg-foreground flex items-center justify-center flex-shrink-0">
+            <img src={banjaraLogo} alt="Banjara" className="w-full h-full object-cover" />
+          </div>
+          <div className="flex-1">
+            <h1 className="text-lg font-display font-bold text-foreground leading-tight">Banjara</h1>
+            <p className="text-xs text-muted-foreground">Set Up My Hotel</p>
+          </div>
         </div>
       </header>
 
       {/* Category Cards */}
-      <main className="px-5 pb-6 space-y-3">
+      <main className="px-4 pb-4 space-y-2.5">
         {categories.map((category, index) => (
           <CategoryCard
             key={category.path}
             {...category}
-            delay={`${0.2 + index * 0.1}s`}
+            delay={`${0.15 + index * 0.08}s`}
           />
         ))}
       </main>
 
       {/* Divider */}
-      <div className="flex justify-center gap-1 py-4">
+      <div className="flex justify-center gap-1 py-3">
         {[...Array(5)].map((_, i) => (
           <span key={i} className="w-1.5 h-1.5 rounded-full bg-muted-foreground/30" />
         ))}
       </div>
 
       {/* Occupied People Section */}
-      <section className="px-5 pb-6 animate-fade-up" style={{ animationDelay: "0.6s" }}>
+      <section className="px-4 pb-4 animate-fade-up" style={{ animationDelay: "0.5s" }}>
         <div className="bg-muted/50 rounded-2xl p-4">
-          <h2 className="text-lg font-semibold text-foreground mb-1">Occupied People</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Engaged individuals with busy schedules managing multiple responsibilities.
+          <h2 className="text-base font-semibold text-foreground mb-0.5">Occupied People</h2>
+          <p className="text-xs text-muted-foreground mb-3">
+            Engaged individuals managing multiple responsibilities.
           </p>
           <div className="relative">
             <button 
               onClick={() => scroll(occupiedRef, 'left')}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white rounded-full shadow-md flex items-center justify-center"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -194,7 +197,7 @@ const HomeScreen = () => {
             </div>
             <button 
               onClick={() => scroll(occupiedRef, 'right')}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white rounded-full shadow-md flex items-center justify-center"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -203,16 +206,16 @@ const HomeScreen = () => {
       </section>
 
       {/* Verified Resorts Section */}
-      <section className="px-5 pb-8 animate-fade-up" style={{ animationDelay: "0.7s" }}>
+      <section className="px-4 pb-6 animate-fade-up" style={{ animationDelay: "0.6s" }}>
         <div className="bg-muted/50 rounded-2xl p-4">
-          <h2 className="text-lg font-semibold text-foreground mb-1">Verified Resorts</h2>
-          <p className="text-sm text-muted-foreground mb-4">
-            Discover peace of mind with our collection of verified resorts, ensuring a reliable and enjoyable getaway experience.
+          <h2 className="text-base font-semibold text-foreground mb-0.5">Verified Resorts</h2>
+          <p className="text-xs text-muted-foreground mb-3">
+            Discover peace of mind with verified resorts.
           </p>
           <div className="relative">
             <button 
               onClick={() => scroll(resortsRef, 'left')}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white rounded-full shadow-md flex items-center justify-center"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -227,7 +230,7 @@ const HomeScreen = () => {
             </div>
             <button 
               onClick={() => scroll(resortsRef, 'right')}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white rounded-full shadow-md flex items-center justify-center"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
