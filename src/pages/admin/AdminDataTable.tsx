@@ -10,10 +10,12 @@ import { Search, Filter, Eye, Download, Building2 } from "lucide-react";
 
 interface BusinessRequirement {
   id: number;
+  photo: string | null;
   hotelName: string;
   location: string;
   ownerName: string;
   phone: string;
+  requirements: string;
   date: string;
   status: "New" | "Contacted" | "Closed";
 }
@@ -84,10 +86,11 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Logo</TableHead>
+                <TableHead>Photo</TableHead>
                 <TableHead>Hotel Name</TableHead>
                 <TableHead className="hidden md:table-cell">Location</TableHead>
-                <TableHead className="hidden lg:table-cell">Owner</TableHead>
+                <TableHead className="hidden lg:table-cell">Owner Name</TableHead>
+                <TableHead className="hidden xl:table-cell">Contact</TableHead>
                 <TableHead className="hidden lg:table-cell">Date</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
@@ -97,13 +100,18 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
               {filteredData.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>
-                    <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center">
-                      <Building2 className="w-5 h-5 text-muted-foreground" />
+                    <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center overflow-hidden">
+                      {item.photo ? (
+                        <img src={item.photo} alt={item.hotelName} className="w-full h-full object-cover" />
+                      ) : (
+                        <Building2 className="w-5 h-5 text-muted-foreground" />
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="font-medium">{item.hotelName}</TableCell>
                   <TableCell className="hidden md:table-cell text-muted-foreground">{item.location}</TableCell>
                   <TableCell className="hidden lg:table-cell">{item.ownerName}</TableCell>
+                  <TableCell className="hidden xl:table-cell text-muted-foreground">{item.phone}</TableCell>
                   <TableCell className="hidden lg:table-cell text-muted-foreground">{item.date}</TableCell>
                   <TableCell>
                     <Badge className={statusColors[item.status]}>
@@ -115,9 +123,11 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
                       <Button variant="ghost" size="icon" onClick={() => setSelectedItem(item)}>
                         <Eye className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon">
-                        <Download className="w-4 h-4" />
-                      </Button>
+                      {item.requirements && (
+                        <Button variant="ghost" size="icon">
+                          <Download className="w-4 h-4" />
+                        </Button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -133,49 +143,55 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
         </CardContent>
       </Card>
 
-      {/* Detail Modal */}
+      {/* Detail Modal - Full Form Data */}
       <Dialog open={!!selectedItem} onOpenChange={() => setSelectedItem(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="font-display">Requirement Details</DialogTitle>
           </DialogHeader>
           {selectedItem && (
             <div className="space-y-4">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-lg bg-secondary flex items-center justify-center">
-                  <Building2 className="w-8 h-8 text-muted-foreground" />
+                <div className="w-20 h-20 rounded-xl bg-secondary flex items-center justify-center overflow-hidden">
+                  {selectedItem.photo ? (
+                    <img src={selectedItem.photo} alt={selectedItem.hotelName} className="w-full h-full object-cover" />
+                  ) : (
+                    <Building2 className="w-10 h-10 text-muted-foreground" />
+                  )}
                 </div>
                 <div>
                   <h3 className="font-semibold text-lg">{selectedItem.hotelName}</h3>
                   <p className="text-muted-foreground">{selectedItem.location}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Owner</p>
+
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="bg-muted/50 p-3 rounded-lg">
+                  <p className="text-muted-foreground text-xs">Owner Name</p>
                   <p className="font-medium">{selectedItem.ownerName}</p>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Phone</p>
+                <div className="bg-muted/50 p-3 rounded-lg">
+                  <p className="text-muted-foreground text-xs">Contact</p>
                   <p className="font-medium">{selectedItem.phone}</p>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Submitted On</p>
+                <div className="bg-muted/50 p-3 rounded-lg">
+                  <p className="text-muted-foreground text-xs">Submitted On</p>
                   <p className="font-medium">{selectedItem.date}</p>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Status</p>
+                <div className="bg-muted/50 p-3 rounded-lg">
+                  <p className="text-muted-foreground text-xs">Status</p>
                   <Badge className={statusColors[selectedItem.status]}>
                     {selectedItem.status}
                   </Badge>
                 </div>
               </div>
-              <div className="flex gap-2 pt-4">
-                <Button variant="secondary" className="flex-1">
+
+              {selectedItem.requirements && (
+                <Button variant="secondary" className="w-full">
                   <Download className="w-4 h-4 mr-2" />
-                  Download Document
+                  Download Requirements ({selectedItem.requirements})
                 </Button>
-              </div>
+              )}
             </div>
           )}
         </DialogContent>
@@ -184,11 +200,41 @@ const AdminDataTable = ({ title, subtitle, data }: AdminDataTableProps) => {
   );
 };
 
-// Staff Requirements Page
+// Staff Requirements with full data
 const staffData: BusinessRequirement[] = [
-  { id: 1, hotelName: "Grand Palace Hotel", location: "Mumbai", ownerName: "Vikram Shah", phone: "+91 98765 43210", date: "2024-01-15", status: "New" },
-  { id: 2, hotelName: "Royal Inn", location: "Delhi", ownerName: "Anita Gupta", phone: "+91 98765 43211", date: "2024-01-14", status: "Contacted" },
-  { id: 3, hotelName: "Sunset Resort", location: "Goa", ownerName: "James D'Souza", phone: "+91 98765 43212", date: "2024-01-13", status: "New" },
+  { 
+    id: 1, 
+    photo: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=150&h=150&fit=crop",
+    hotelName: "Grand Palace Hotel", 
+    location: "Mumbai", 
+    ownerName: "Vikram Shah", 
+    phone: "+91 98765 43210", 
+    requirements: "staff_requirements.pdf",
+    date: "2024-01-15", 
+    status: "New" 
+  },
+  { 
+    id: 2, 
+    photo: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=150&h=150&fit=crop",
+    hotelName: "Royal Inn", 
+    location: "Delhi", 
+    ownerName: "Anita Gupta", 
+    phone: "+91 98765 43211", 
+    requirements: "royal_inn_staff.pdf",
+    date: "2024-01-14", 
+    status: "Contacted" 
+  },
+  { 
+    id: 3, 
+    photo: null,
+    hotelName: "Sunset Resort", 
+    location: "Goa", 
+    ownerName: "James D'Souza", 
+    phone: "+91 98765 43212", 
+    requirements: "sunset_staff.pdf",
+    date: "2024-01-13", 
+    status: "New" 
+  },
 ];
 
 export const AdminStaff = () => (
@@ -199,10 +245,30 @@ export const AdminStaff = () => (
   />
 );
 
-// Kitchen Equipment Page
+// Kitchen Equipment with full data
 const kitchenData: BusinessRequirement[] = [
-  { id: 1, hotelName: "The Oberoi", location: "Bangalore", ownerName: "Suresh Menon", phone: "+91 98765 43210", date: "2024-01-15", status: "New" },
-  { id: 2, hotelName: "Cafe Mocha", location: "Pune", ownerName: "Ritu Kapoor", phone: "+91 98765 43211", date: "2024-01-14", status: "New" },
+  { 
+    id: 1, 
+    photo: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=150&h=150&fit=crop",
+    hotelName: "The Oberoi", 
+    location: "Bangalore", 
+    ownerName: "Suresh Menon", 
+    phone: "+91 98765 43210", 
+    requirements: "oberoi_kitchen.pdf",
+    date: "2024-01-15", 
+    status: "New" 
+  },
+  { 
+    id: 2, 
+    photo: null,
+    hotelName: "Cafe Mocha", 
+    location: "Pune", 
+    ownerName: "Ritu Kapoor", 
+    phone: "+91 98765 43211", 
+    requirements: "cafe_kitchen.pdf",
+    date: "2024-01-14", 
+    status: "New" 
+  },
 ];
 
 export const AdminKitchen = () => (
@@ -213,11 +279,41 @@ export const AdminKitchen = () => (
   />
 );
 
-// CCG Requirements Page
+// CCG Requirements with full data
 const ccgData: BusinessRequirement[] = [
-  { id: 1, hotelName: "Taj Mahal Palace", location: "Mumbai", ownerName: "Rahul Mehra", phone: "+91 98765 43210", date: "2024-01-15", status: "New" },
-  { id: 2, hotelName: "ITC Grand", location: "Chennai", ownerName: "Lakshmi Iyer", phone: "+91 98765 43211", date: "2024-01-14", status: "Contacted" },
-  { id: 3, hotelName: "Marriott", location: "Hyderabad", ownerName: "Arun Reddy", phone: "+91 98765 43212", date: "2024-01-13", status: "Closed" },
+  { 
+    id: 1, 
+    photo: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=150&h=150&fit=crop",
+    hotelName: "Taj Mahal Palace", 
+    location: "Mumbai", 
+    ownerName: "Rahul Mehra", 
+    phone: "+91 98765 43210", 
+    requirements: "taj_ccg.pdf",
+    date: "2024-01-15", 
+    status: "New" 
+  },
+  { 
+    id: 2, 
+    photo: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=150&h=150&fit=crop",
+    hotelName: "ITC Grand", 
+    location: "Chennai", 
+    ownerName: "Lakshmi Iyer", 
+    phone: "+91 98765 43211", 
+    requirements: "itc_ccg.pdf",
+    date: "2024-01-14", 
+    status: "Contacted" 
+  },
+  { 
+    id: 3, 
+    photo: null,
+    hotelName: "Marriott", 
+    location: "Hyderabad", 
+    ownerName: "Arun Reddy", 
+    phone: "+91 98765 43212", 
+    requirements: "marriott_ccg.pdf",
+    date: "2024-01-13", 
+    status: "Closed" 
+  },
 ];
 
 export const AdminCCG = () => (

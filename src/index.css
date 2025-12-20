@@ -73,6 +73,30 @@
     --sidebar-ring: 20 70% 45%;
   }
 
+  /* Banjara Yellow-Grey Theme */
+  .theme-banjara {
+    --background: 60 10% 96%;
+    --foreground: 220 15% 30%;
+    --card: 60 5% 98%;
+    --card-foreground: 220 15% 30%;
+    --popover: 60 5% 98%;
+    --popover-foreground: 220 15% 30%;
+    --primary: 64 85% 55%;
+    --primary-foreground: 220 20% 25%;
+    --secondary: 220 10% 92%;
+    --secondary-foreground: 220 15% 35%;
+    --muted: 60 5% 90%;
+    --muted-foreground: 220 10% 50%;
+    --accent: 64 80% 50%;
+    --accent-foreground: 220 20% 25%;
+    --border: 220 10% 88%;
+    --input: 220 10% 90%;
+    --ring: 64 85% 55%;
+    --terracotta: 64 85% 55%;
+    --gold: 64 80% 50%;
+    --charcoal: 220 15% 30%;
+  }
+
   .dark {
     --background: 25 20% 8%;
     --foreground: 40 20% 95%;

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Combobox } from "@/components/ui/combobox";
 import { ArrowLeft, Upload, Camera, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -21,7 +21,9 @@ const jobProfiles = [
   "Receptionist",
   "Security",
   "Maintenance",
-  "Other",
+  "Waiter",
+  "Steward",
+  "Cashier",
 ];
 
 const JobForm = () => {
@@ -69,7 +71,6 @@ const JobForm = () => {
       return;
     }
 
-    // In production, this would send to backend
     console.log("Job form submitted:", formData);
     navigate("/success");
   };
@@ -89,12 +90,12 @@ const JobForm = () => {
         </div>
       </header>
 
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="px-6 py-6 space-y-6 pb-32">
+      {/* Form - Single Column */}
+      <form onSubmit={handleSubmit} className="px-5 py-6 space-y-5 pb-32 max-w-lg mx-auto">
         {/* Photo Upload */}
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center gap-3">
           <div 
-            className="w-28 h-28 rounded-full border-2 border-dashed border-primary/30 flex items-center justify-center overflow-hidden bg-secondary cursor-pointer hover:border-primary transition-colors"
+            className="w-24 h-24 rounded-full border-2 border-dashed border-primary/30 flex items-center justify-center overflow-hidden bg-secondary cursor-pointer hover:border-primary transition-colors"
             onClick={() => photoInputRef.current?.click()}
           >
             {photoPreview ? (
@@ -113,10 +114,10 @@ const JobForm = () => {
                 </button>
               </div>
             ) : (
-              <Camera className="w-8 h-8 text-muted-foreground" />
+              <Camera className="w-7 h-7 text-muted-foreground" />
             )}
           </div>
-          <Label className="text-sm text-muted-foreground">Upload Professional Photo</Label>
+          <Label className="text-xs text-muted-foreground">Upload Professional Photo</Label>
           <input
             ref={photoInputRef}
             type="file"
@@ -126,7 +127,7 @@ const JobForm = () => {
           />
         </div>
 
-        {/* Form Fields */}
+        {/* Form Fields - Single Column */}
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="fullName">Full Name *</Label>
@@ -138,27 +139,15 @@ const JobForm = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="age">Age</Label>
-              <Input
-                id="age"
-                type="number"
-                placeholder="e.g. 25"
-                value={formData.age}
-                onChange={(e) => setFormData({ ...formData, age: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="experience">Experience (Years)</Label>
-              <Input
-                id="experience"
-                type="number"
-                placeholder="e.g. 3"
-                value={formData.experience}
-                onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="age">Age</Label>
+            <Input
+              id="age"
+              type="number"
+              placeholder="e.g. 25"
+              value={formData.age}
+              onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+            />
           </div>
 
           <div className="space-y-2">
@@ -173,21 +162,24 @@ const JobForm = () => {
 
           <div className="space-y-2">
             <Label>Job Profile *</Label>
-            <Select
+            <Combobox
+              options={jobProfiles}
               value={formData.jobProfile}
               onValueChange={(value) => setFormData({ ...formData, jobProfile: value })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select your job profile" />
-              </SelectTrigger>
-              <SelectContent>
-                {jobProfiles.map((profile) => (
-                  <SelectItem key={profile} value={profile}>
-                    {profile}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              placeholder="Select or type job profile"
+              searchPlaceholder="Search or type custom..."
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="experience">Work Experience (Years)</Label>
+            <Input
+              id="experience"
+              type="number"
+              placeholder="e.g. 3"
+              value={formData.experience}
+              onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
+            />
           </div>
 
           <div className="space-y-2">
@@ -201,37 +193,36 @@ const JobForm = () => {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="lastSalary">Last Salary (₹/month)</Label>
-              <Input
-                id="lastSalary"
-                type="number"
-                placeholder="e.g. 25000"
-                value={formData.lastSalary}
-                onChange={(e) => setFormData({ ...formData, lastSalary: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="expectedSalary">Expected Salary</Label>
-              <Input
-                id="expectedSalary"
-                type="number"
-                placeholder="e.g. 30000"
-                value={formData.expectedSalary}
-                onChange={(e) => setFormData({ ...formData, expectedSalary: e.target.value })}
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="lastSalary">Last In-Hand Salary (₹/month)</Label>
+            <Input
+              id="lastSalary"
+              type="number"
+              placeholder="e.g. 25000"
+              value={formData.lastSalary}
+              onChange={(e) => setFormData({ ...formData, lastSalary: e.target.value })}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="expectedSalary">Expected Salary (₹/month)</Label>
+            <Input
+              id="expectedSalary"
+              type="number"
+              placeholder="e.g. 30000"
+              value={formData.expectedSalary}
+              onChange={(e) => setFormData({ ...formData, expectedSalary: e.target.value })}
+            />
           </div>
 
           {/* Resume Upload */}
           <div className="space-y-2">
             <Label>Upload Resume (PDF)</Label>
             <div
-              className="border-2 border-dashed border-border rounded-xl p-6 text-center cursor-pointer hover:border-primary/50 transition-colors"
+              className="border-2 border-dashed border-border rounded-xl p-5 text-center cursor-pointer hover:border-primary/50 transition-colors"
               onClick={() => resumeInputRef.current?.click()}
             >
-              <Upload className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+              <Upload className="w-7 h-7 mx-auto text-muted-foreground mb-2" />
               {formData.resume ? (
                 <p className="text-sm text-primary font-medium">{formData.resume.name}</p>
               ) : (
@@ -251,7 +242,7 @@ const JobForm = () => {
 
       {/* Sticky Submit Button */}
       <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 p-4">
-        <Button type="submit" variant="hero" size="xl" className="w-full" onClick={handleSubmit}>
+        <Button type="submit" variant="hero" size="xl" className="w-full max-w-lg mx-auto block" onClick={handleSubmit}>
           Submit Application
         </Button>
       </div>
