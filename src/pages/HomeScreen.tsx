@@ -28,11 +28,11 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
       onClick={() => navigate(path)}
     >
       <div className="flex items-center gap-3 h-full">
-        <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-white/60 flex items-center justify-center">
+        <div className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0">
           <img
             src={image}
             alt={title}
-            className="w-12 h-12 object-contain group-hover:scale-110 transition-transform duration-300"
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
           />
         </div>
         <div className="flex-1 min-w-0 flex flex-col justify-center h-full">
@@ -61,7 +61,7 @@ const PersonCard = ({ name, image }: PersonCardProps) => (
     <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-gray-200">
       <img src={image} alt={name} className="w-full h-full object-cover" />
     </div>
-    <span className="text-xs font-medium bg-gray-800 text-white px-3 py-1.5 rounded-full text-center flex items-center justify-center min-h-[28px]">
+    <span className="text-xs font-medium bg-slate-700 text-white px-3 py-1.5 rounded-full text-center flex items-center justify-center w-[90px] h-[32px] whitespace-nowrap overflow-hidden text-ellipsis">
       {name}
     </span>
   </div>
@@ -77,7 +77,7 @@ const ResortCard = ({ name, logo }: ResortCardProps) => (
     <div className="w-20 h-20 rounded-full overflow-hidden bg-white border border-gray-200 flex items-center justify-center p-2">
       <img src={logo} alt={name} className="w-full h-full object-contain" />
     </div>
-    <span className="text-xs font-medium bg-gray-800 text-white px-3 py-1.5 rounded-full text-center flex items-center justify-center min-h-[28px]">
+    <span className="text-xs font-medium bg-slate-700 text-white px-3 py-1.5 rounded-full text-center flex items-center justify-center w-[90px] h-[32px] whitespace-nowrap overflow-hidden text-ellipsis">
       {name}
     </span>
   </div>
@@ -142,9 +142,9 @@ const HomeScreen = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Professional Header */}
-      <header className="bg-gradient-to-r from-slate-800 to-slate-700 px-4 py-4 animate-fade-up shadow-lg" style={{ animationDelay: "0.1s" }}>
+      <header className="bg-gradient-to-r from-slate-800 to-slate-700 px-4 py-4 animate-fade-up shadow-lg mb-4" style={{ animationDelay: "0.1s" }}>
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg overflow-hidden bg-white flex items-center justify-center flex-shrink-0 shadow-md">
+          <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
             <img src={banjaraLogo} alt="Banjara" className="w-full h-full object-cover" />
           </div>
           <div className="flex-1">
