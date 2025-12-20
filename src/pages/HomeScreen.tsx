@@ -23,7 +23,7 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
 
   return (
     <div 
-      className={`rounded-2xl p-3 cursor-pointer group animate-fade-up h-[88px] ${bgColor}`}
+      className={`rounded-2xl py-4 px-3 cursor-pointer group animate-fade-up h-[96px] ${bgColor}`}
       style={{ animationDelay: delay }}
       onClick={() => navigate(path)}
     >
@@ -35,13 +35,13 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
             className="w-12 h-12 object-contain group-hover:scale-110 transition-transform duration-300"
           />
         </div>
-        <div className="flex-1 min-w-0 flex flex-col justify-center">
+        <div className="flex-1 min-w-0 flex flex-col justify-center items-start h-full">
           <h3 className="text-sm font-semibold text-foreground leading-tight">{title}</h3>
           <p className="text-xs text-muted-foreground leading-snug mt-0.5 line-clamp-2">{description}</p>
           <Button 
             variant="default" 
             size="sm" 
-            className="mt-1.5 h-6 px-3 text-xs rounded-full w-fit"
+            className="mt-1.5 h-6 px-3 text-xs rounded-full w-fit bg-gray-800 hover:bg-gray-900 text-white"
           >
             Apply
           </Button>
@@ -58,10 +58,10 @@ interface PersonCardProps {
 
 const PersonCard = ({ name, image }: PersonCardProps) => (
   <div className="flex flex-col items-center gap-2 min-w-[100px]">
-    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-primary/20">
+    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-gray-200">
       <img src={image} alt={name} className="w-full h-full object-cover" />
     </div>
-    <span className="text-xs font-medium bg-primary/10 text-primary px-3 py-1 rounded-full">
+    <span className="text-xs font-medium bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full text-center flex items-center justify-center min-h-[28px]">
       {name}
     </span>
   </div>
@@ -74,10 +74,10 @@ interface ResortCardProps {
 
 const ResortCard = ({ name, logo }: ResortCardProps) => (
   <div className="flex flex-col items-center gap-2 min-w-[100px]">
-    <div className="w-20 h-20 rounded-full overflow-hidden bg-white border border-border flex items-center justify-center p-2">
+    <div className="w-20 h-20 rounded-full overflow-hidden bg-white border border-gray-200 flex items-center justify-center p-2">
       <img src={logo} alt={name} className="w-full h-full object-contain" />
     </div>
-    <span className="text-xs font-medium bg-accent text-accent-foreground px-3 py-1 rounded-full">
+    <span className="text-xs font-medium bg-gray-100 text-gray-700 px-3 py-1.5 rounded-full text-center flex items-center justify-center min-h-[28px]">
       {name}
     </span>
   </div>
@@ -142,14 +142,14 @@ const HomeScreen = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Professional Header */}
-      <header className="px-4 pt-4 pb-3 animate-fade-up" style={{ animationDelay: "0.1s" }}>
-        <div className="flex items-center gap-3 bg-card rounded-2xl p-3 shadow-soft border border-border/50">
-          <div className="w-12 h-12 rounded-full overflow-hidden bg-foreground flex items-center justify-center flex-shrink-0">
+      <header className="bg-gray-800 px-4 py-3 animate-fade-up" style={{ animationDelay: "0.1s" }}>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full overflow-hidden bg-white flex items-center justify-center flex-shrink-0">
             <img src={banjaraLogo} alt="Banjara" className="w-full h-full object-cover" />
           </div>
           <div className="flex-1">
-            <h1 className="text-lg font-display font-bold text-foreground leading-tight">Banjara</h1>
-            <p className="text-xs text-muted-foreground">Set Up My Hotel</p>
+            <h1 className="text-lg font-display font-bold text-white leading-tight">Banjara</h1>
+            <p className="text-xs text-gray-300">Set Up My Hotel</p>
           </div>
         </div>
       </header>
@@ -175,10 +175,12 @@ const HomeScreen = () => {
       {/* Occupied People Section */}
       <section className="px-4 pb-4 animate-fade-up" style={{ animationDelay: "0.5s" }}>
         <div className="bg-muted/50 rounded-2xl p-4">
-          <h2 className="text-base font-semibold text-foreground mb-0.5">Occupied People</h2>
-          <p className="text-xs text-muted-foreground mb-3">
-            Engaged individuals managing multiple responsibilities.
-          </p>
+          <div className="text-center mb-3">
+            <h2 className="text-base font-semibold text-foreground mb-0.5">Occupied People</h2>
+            <p className="text-xs text-muted-foreground">
+              Engaged individuals managing multiple responsibilities.
+            </p>
+          </div>
           <div className="relative">
             <button 
               onClick={() => scroll(occupiedRef, 'left')}
@@ -208,10 +210,12 @@ const HomeScreen = () => {
       {/* Verified Resorts Section */}
       <section className="px-4 pb-6 animate-fade-up" style={{ animationDelay: "0.6s" }}>
         <div className="bg-muted/50 rounded-2xl p-4">
-          <h2 className="text-base font-semibold text-foreground mb-0.5">Verified Resorts</h2>
-          <p className="text-xs text-muted-foreground mb-3">
-            Discover peace of mind with verified resorts.
-          </p>
+          <div className="text-center mb-3">
+            <h2 className="text-base font-semibold text-foreground mb-0.5">Verified Resorts</h2>
+            <p className="text-xs text-muted-foreground">
+              Discover peace of mind with verified resorts.
+            </p>
+          </div>
           <div className="relative">
             <button 
               onClick={() => scroll(resortsRef, 'left')}
