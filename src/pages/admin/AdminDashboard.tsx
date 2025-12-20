@@ -1,13 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
-import { Briefcase, Users, ChefHat, Wine, ArrowRight, Palette } from "lucide-react";
+import { Briefcase, Users, ChefHat, Wine, ArrowRight } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { useTheme } from "@/contexts/ThemeContext";
 
 // Mock data
 const categoryData = [
@@ -29,46 +25,30 @@ type TimeFilter = "today" | "7days" | "30days" | "custom";
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("30days");
-  const { themeMode, setThemeMode } = useTheme();
 
   const totalSubmissions = categoryData.reduce((sum, cat) => sum + cat.count, 0);
 
   return (
     <div className="p-6 lg:p-8">
-      {/* Header with Theme Toggle */}
+      {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
         <div>
           <h1 className="text-2xl lg:text-3xl font-display font-bold text-foreground">Dashboard & Analytics</h1>
           <p className="text-muted-foreground mt-1">Overview of all submissions</p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          {/* Theme Toggle */}
-          <div className="flex items-center gap-3 bg-card px-4 py-2 rounded-xl border border-border">
-            <Palette className="w-4 h-4 text-muted-foreground" />
-            <Label htmlFor="theme-toggle" className="text-sm font-medium cursor-pointer">
-              Banjara Theme
-            </Label>
-            <Switch
-              id="theme-toggle"
-              checked={themeMode === "banjara"}
-              onCheckedChange={(checked) => setThemeMode(checked ? "banjara" : "hospitality")}
-            />
-          </div>
-
-          {/* Time Filter */}
-          <Select value={timeFilter} onValueChange={(v) => setTimeFilter(v as TimeFilter)}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Select period" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="today">Today</SelectItem>
-              <SelectItem value="7days">Last 7 Days</SelectItem>
-              <SelectItem value="30days">Last 30 Days</SelectItem>
-              <SelectItem value="custom">Custom Range</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        {/* Time Filter */}
+        <Select value={timeFilter} onValueChange={(v) => setTimeFilter(v as TimeFilter)}>
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Select period" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="today">Today</SelectItem>
+            <SelectItem value="7days">Last 7 Days</SelectItem>
+            <SelectItem value="30days">Last 30 Days</SelectItem>
+            <SelectItem value="custom">Custom Range</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Summary Cards */}
