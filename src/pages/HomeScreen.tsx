@@ -23,7 +23,7 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
 
   return (
     <div 
-      className={`rounded-2xl py-5 px-4 cursor-pointer group animate-fade-up h-[100px] ${bgColor}`}
+      className={`rounded-2xl py-5 px-4 cursor-pointer group animate-fade-up h-[130px] ${bgColor}`}
       style={{ animationDelay: delay }}
       onClick={() => navigate(path)}
     >
@@ -35,13 +35,15 @@ const CategoryCard = ({ title, description, image, path, bgColor, delay }: Categ
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
           />
         </div>
-        <div className="flex-1 min-w-0 flex flex-col justify-center h-full">
-          <h3 className="text-sm font-semibold text-foreground leading-tight">{title}</h3>
-          <p className="text-xs text-muted-foreground leading-snug mt-0.5 line-clamp-2">{description}</p>
+        <div className="flex-1 min-w-0 flex flex-col justify-between h-full py-1">
+          <div>
+            <h3 className="text-sm font-semibold text-foreground leading-tight">{title}</h3>
+            <p className="text-xs text-muted-foreground leading-snug mt-0.5">{description}</p>
+          </div>
           <Button 
             variant="default" 
             size="sm" 
-            className="mt-1.5 h-6 px-4 text-xs rounded-full bg-slate-700 hover:bg-slate-800 text-white"
+            className="h-6 px-2 py-1 text-xs rounded-full bg-slate-700 hover:bg-slate-800 text-white w-fit"
           >
             Apply
           </Button>
