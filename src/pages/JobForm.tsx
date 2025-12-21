@@ -3,28 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Combobox } from "@/components/ui/combobox";
 import { ArrowLeft, Upload, Camera, X } from "lucide-react";
 import { toast } from "sonner";
-
-const jobProfiles = [
-  "Chef",
-  "Sous Chef",
-  "Line Cook",
-  "Kitchen Helper",
-  "Server",
-  "Host/Hostess",
-  "Bartender",
-  "Housekeeping",
-  "Front Desk",
-  "Manager",
-  "Receptionist",
-  "Security",
-  "Maintenance",
-  "Waiter",
-  "Steward",
-  "Cashier",
-];
 
 const JobForm = () => {
   const navigate = useNavigate();
@@ -161,13 +141,12 @@ const JobForm = () => {
           </div>
 
           <div className="space-y-2">
-            <Label>Job Profile *</Label>
-            <Combobox
-              options={jobProfiles}
+            <Label htmlFor="jobProfile">Job Profile *</Label>
+            <Input
+              id="jobProfile"
+              placeholder="Enter your job profile (e.g. Chef, Manager)"
               value={formData.jobProfile}
-              onValueChange={(value) => setFormData({ ...formData, jobProfile: value })}
-              placeholder="Select or type job profile"
-              searchPlaceholder="Search or type custom..."
+              onChange={(e) => setFormData({ ...formData, jobProfile: e.target.value })}
             />
           </div>
 

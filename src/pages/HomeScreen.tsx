@@ -144,7 +144,7 @@ const HomeScreen = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Professional Header */}
-      <header className="bg-gradient-to-r from-slate-800 to-slate-700 px-4 py-4 animate-fade-up shadow-lg mb-4" style={{ animationDelay: "0.1s" }}>
+      <header className="bg-gradient-to-r from-slate-600 to-slate-500 px-4 py-4 animate-fade-up shadow-lg mb-4" style={{ animationDelay: "0.1s" }}>
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
             <img src={banjaraLogo} alt="Banjara" className="w-full h-full object-cover" />
