@@ -20,8 +20,7 @@ const EntryScreen = () => {
           <h1 className="text-3xl md:text-4xl font-display font-bold opacity-0 animate-fade-up" style={{
           animationDelay: "0.3s",
           animationFillMode: "forwards",
-          color: "#fdef34",
-          textShadow: "1px 1px 3px rgba(0,0,0,0.5)"
+          color: "#fdef34"
         }}>
             Welcome To Banjara
           </h1>
