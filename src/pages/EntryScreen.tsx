@@ -6,10 +6,10 @@ const EntryScreen = () => {
   return <div className="min-h-screen flex flex-col bg-background">
       {/* Hero Image Section */}
       <div className="flex-1 relative overflow-hidden">
-        <img src={heroIllustration} alt="Luxury hotel entrance" className="w-full h-full object-cover opacity-0 animate-fade-in" style={{
+        <img src={heroIllustration} alt="Luxury hotel entrance" style={{
         animationDelay: "0.1s",
         animationFillMode: "forwards"
-      }} />
+      }} className="w-full h-full object-cover opacity-0 animate-fade-in shadow-none" />
         {/* Gradient fade from image to dark grey */}
         <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#4b535d] via-[#4b535d]/90 to-transparent z-10" />
       </div>
