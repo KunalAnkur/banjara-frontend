@@ -9,7 +9,8 @@ const EntryScreen = () => {
     <div className="min-h-screen flex flex-col bg-background">
       {/* Hero Image Section */}
       <div className="flex-1 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background z-10" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/30 to-background z-10" />
+        <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-background via-background/90 to-transparent z-10" />
         <img
           src={heroIllustration}
           alt="Luxury hotel entrance"
@@ -19,7 +20,7 @@ const EntryScreen = () => {
       </div>
 
       {/* Content Section */}
-      <div className="px-6 pb-10 pt-6 space-y-6 relative z-20 -mt-20 bg-gradient-to-t from-background via-background to-transparent">
+      <div className="px-6 pb-10 pt-2 space-y-6 relative z-20 -mt-32">
         <div className="space-y-3 text-center">
           <h1 
             className="text-3xl md:text-4xl font-display font-bold text-foreground opacity-0 animate-fade-up"
