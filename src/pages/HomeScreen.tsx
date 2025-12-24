@@ -6,7 +6,7 @@ import { useHomeData } from "@/hooks/use-home";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import banjaraLogo from "@/assets/banjara-logo.png";
-import jobIllustration from "@/assets/job-illustration.png";
+import jobReceptionist from "@/assets/job-receptionist.jpeg";
 import staffIllustration from "@/assets/staff-illustration.png";
 import kitchenIllustration from "@/assets/kitchen-illustration.png";
 import ccgIllustration from "@/assets/ccg-illustration.png";
@@ -96,7 +96,7 @@ const HomeScreen = () => {
     {
       title: "Looking For Job ?",
       description: "Actively seeking new employment opportunities in hospitality.",
-      image: jobIllustration,
+      image: jobReceptionist,
       path: "/apply/job",
       bgColor: "bg-purple-100",
     },
