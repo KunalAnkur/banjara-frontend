@@ -16,9 +16,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 25 20% 15%;
 
-    /* Terracotta/Warm Amber Primary */
-    --primary: 20 70% 45%;
-    --primary-foreground: 40 33% 98%;
+    /* Blue Primary Theme */
+    --primary: 210 80% 50%;
+    --primary-foreground: 0 0% 100%;
 
     /* Soft Cream Secondary */
     --secondary: 40 30% 94%;
@@ -28,49 +28,49 @@
     --muted: 40 20% 92%;
     --muted-foreground: 25 10% 45%;
 
-    /* Warm Gold Accent */
-    --accent: 38 80% 55%;
-    --accent-foreground: 25 20% 15%;
+    /* Blue Accent */
+    --accent: 210 70% 60%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 40 20% 88%;
     --input: 40 20% 90%;
-    --ring: 20 70% 45%;
+    --ring: 210 80% 50%;
 
     --radius: 1rem;
 
-    /* Custom Hospitality Colors */
-    --warm-cream: 40 33% 96%;
-    --terracotta: 20 70% 45%;
-    --terracotta-light: 20 60% 92%;
-    --gold: 38 80% 55%;
-    --gold-light: 38 70% 92%;
+    /* Custom Blue Theme Colors */
+    --warm-cream: 210 20% 96%;
+    --terracotta: 210 80% 50%;
+    --terracotta-light: 210 60% 92%;
+    --gold: 210 70% 60%;
+    --gold-light: 210 50% 92%;
     --sage: 140 20% 45%;
     --sage-light: 140 20% 92%;
     --charcoal: 25 20% 20%;
     
     /* Gradients */
-    --gradient-warm: linear-gradient(135deg, hsl(40 33% 98%) 0%, hsl(38 40% 94%) 100%);
-    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(40 20% 98%) 100%);
-    --gradient-hero: linear-gradient(135deg, hsl(20 70% 45%) 0%, hsl(38 80% 55%) 100%);
+    --gradient-warm: linear-gradient(135deg, hsl(210 20% 98%) 0%, hsl(210 30% 94%) 100%);
+    --gradient-card: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 20% 98%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(210 80% 50%) 0%, hsl(210 70% 60%) 100%);
     
     /* Shadows */
-    --shadow-soft: 0 4px 20px -4px hsl(25 20% 20% / 0.08);
-    --shadow-card: 0 8px 32px -8px hsl(25 20% 20% / 0.12);
-    --shadow-elevated: 0 16px 48px -12px hsl(25 20% 20% / 0.15);
-    --shadow-glow: 0 0 40px hsl(20 70% 45% / 0.2);
+    --shadow-soft: 0 4px 20px -4px hsl(210 20% 20% / 0.08);
+    --shadow-card: 0 8px 32px -8px hsl(210 20% 20% / 0.12);
+    --shadow-elevated: 0 16px 48px -12px hsl(210 20% 20% / 0.15);
+    --shadow-glow: 0 0 40px hsl(210 80% 50% / 0.2);
 
     /* Sidebar */
     --sidebar-background: 40 25% 97%;
     --sidebar-foreground: 25 20% 25%;
-    --sidebar-primary: 20 70% 45%;
-    --sidebar-primary-foreground: 40 33% 98%;
+    --sidebar-primary: 210 80% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 40 30% 94%;
     --sidebar-accent-foreground: 25 20% 25%;
     --sidebar-border: 40 20% 90%;
-    --sidebar-ring: 20 70% 45%;
+    --sidebar-ring: 210 80% 50%;
   }
 
   /* Banjara Yellow-Grey Theme */
