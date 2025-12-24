@@ -10,8 +10,8 @@ const EntryScreen = () => {
         animationDelay: "0.1s",
         animationFillMode: "forwards"
       }} />
-        {/* Gradient fade from image to white */}
-        <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-background via-background/95 to-transparent z-10" />
+        {/* Gradient fade from image to dark grey */}
+        <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#4b535d] via-[#4b535d]/90 to-transparent z-10" />
       </div>
 
       {/* Content Section */}
