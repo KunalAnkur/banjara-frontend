@@ -4,29 +4,31 @@ import heroIllustration from "@/assets/hero-illustration.png";
 
 const EntryScreen = () => {
   const navigate = useNavigate();
-  
+
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-[#3f424f]">
       {/* Hero Image Section */}
-      <div className="flex-1 relative overflow-hidden min-h-[50vh] sm:min-h-[60vh] md:min-h-[70vh] w-full">
-        <img 
-          src={heroIllustration} 
-          alt="Luxury hotel entrance" 
+      <div className="relative w-full" style={{ height: '60vh' }}>
+        <img
+          src={heroIllustration}
+          alt="Luxury hotel entrance"
           style={{
             animationDelay: "0.1s",
             animationFillMode: "forwards"
-          }} 
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-0 animate-fade-in shadow-none" 
+          }}
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-0 animate-fade-in"
         />
-        {/* Gradient fade from image to black - responsive height */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 sm:h-40 md:h-48 lg:h-56 bg-gradient-to-t from-black via-black/90 to-transparent z-10" />
+        {/* Gradient fade at top */}
+        <div className="absolute top-0 left-0 right-0 h-[15vh] bg-gradient-to-t from-transparent to-[#3f424f] z-10" />
+        {/* Gradient fade at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 h-[15vh] bg-gradient-to-b from-transparent to-[#3f424f] z-10" />
       </div>
 
       {/* Content Section */}
-      <div className="px-4 sm:px-6 md:px-8 lg:px-12 pb-6 sm:pb-8 md:pb-10 lg:pb-12 space-y-4 sm:space-y-5 md:space-y-6 relative z-20 -mt-20 sm:-mt-24 md:-mt-28 lg:-mt-32 bg-[#4b535d]">
+      <div className="flex-1 px-4 sm:px-6 md:px-8 lg:px-10 pb-8 sm:pb-10 md:pb-12 pt-4 sm:pt-6 space-y-4 sm:space-y-5 md:space-y-6 relative z-20 bg-[#3f424f]">
         <div className="space-y-2 sm:space-y-3 text-center">
-          <h1 
-            className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold opacity-0 animate-fade-up" 
+          <h1
+            className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-display font-bold opacity-0 animate-fade-up"
             style={{
               animationDelay: "0.3s",
               animationFillMode: "forwards",
@@ -35,40 +37,40 @@ const EntryScreen = () => {
           >
             Welcome To Banjara
           </h1>
-          <p 
-            className="text-base sm:text-lg md:text-xl font-display opacity-0 animate-fade-up" 
+          <p
+            className="text-base sm:text-lg md:text-xl font-display opacity-0 animate-fade-up"
             style={{
               animationDelay: "0.4s",
               animationFillMode: "forwards",
-              color: "#967940"
+              color: "#c4a866"
             }}
           >
             Set Up My Hotel
           </p>
         </div>
 
-        <p 
+        <p
           style={{
             animationDelay: "0.5s",
             animationFillMode: "forwards"
-          }} 
-          className="text-center leading-relaxed max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-auto opacity-0 animate-fade-up text-sidebar-border text-sm sm:text-base md:text-lg px-2"
+          }}
+          className="text-sm sm:text-base md:text-lg text-center leading-relaxed max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg mx-auto opacity-0 animate-fade-up text-sidebar-border px-2"
         >
           Transform your Resort, Hotel, Restaurant, Cafe, Kiosk or Bar into a professionally managed hospitality business.
         </p>
 
-        <div 
-          className="pt-2 sm:pt-3 md:pt-4 opacity-0 animate-fade-up" 
+        <div
+          className="pt-2 sm:pt-3 md:pt-4 opacity-0 animate-fade-up max-w-xs sm:max-w-sm md:max-w-md mx-auto"
           style={{
             animationDelay: "0.6s",
             animationFillMode: "forwards"
           }}
         >
-          <Button 
-            onClick={() => navigate("/home")} 
-            variant="hero" 
-            size="xl" 
-            className="w-full max-w-xs sm:max-w-sm md:max-w-md mx-auto text-sm sm:text-base md:text-lg py-4 sm:py-5 md:py-6"
+          <Button
+            onClick={() => navigate("/home")}
+            variant="hero"
+            size="xl"
+            className="w-full text-sm sm:text-base md:text-lg"
           >
             Next
           </Button>
