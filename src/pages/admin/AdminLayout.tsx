@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import banjaraLogo from "@/assets/banjara-logo.png";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface NavItem {
   label: string;
@@ -31,19 +32,30 @@ const navItems: NavItem[] = [
 const AdminLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { isAuthenticated, isLoading, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
-    const isAdmin = localStorage.getItem("banjaraAdmin");
-    if (!isAdmin) {
+    if (!isLoading && !isAuthenticated) {
       navigate("/admin");
     }
-  }, [navigate]);
+  }, [isAuthenticated, isLoading, navigate]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("banjaraAdmin");
-    navigate("/admin");
+  const handleLogout = async () => {
+    await logout();
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="min-h-screen bg-background">

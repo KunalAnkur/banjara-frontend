@@ -5,14 +5,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Upload, Building2, X } from "lucide-react";
 import { toast } from "sonner";
+import { useCreateStaffRequirement } from "@/hooks/use-staff-requirements";
+import { useCreateKitchenRequirement } from "@/hooks/use-kitchen-requirements";
+import { useCreateCCGRequirement } from "@/hooks/use-ccg-requirements";
+import { validatePhoneNumber, validateRequired } from "@/utils/validation";
 
 interface BusinessFormProps {
   title: string;
   subtitle: string;
   documentLabel: string;
+  type: "staff" | "kitchen" | "ccg";
 }
 
-const BusinessForm = ({ title, subtitle, documentLabel }: BusinessFormProps) => {
+const BusinessForm = ({ title, subtitle, documentLabel, type }: BusinessFormProps) => {
   const navigate = useNavigate();
   const logoInputRef = useRef<HTMLInputElement>(null);
   const docInputRef = useRef<HTMLInputElement>(null);
@@ -27,6 +32,7 @@ const BusinessForm = ({ title, subtitle, documentLabel }: BusinessFormProps) => 
   });
 
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -45,16 +51,67 @@ const BusinessForm = ({ title, subtitle, documentLabel }: BusinessFormProps) => 
     }
   };
 
+  const createStaff = useCreateStaffRequirement();
+  const createKitchen = useCreateKitchenRequirement();
+  const createCCG = useCreateCCGRequirement();
+
+  const isPending = 
+    createStaff.isPending || 
+    createKitchen.isPending || 
+    createCCG.isPending;
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    // Validate required fields
+    const hotelNameValidation = validateRequired(formData.hotelName, "Hotel Name");
+    if (!hotelNameValidation.valid) {
+      newErrors.hotelName = hotelNameValidation.error || "";
+    }
+
+    const ownerNameValidation = validateRequired(formData.ownerName, "Owner Name");
+    if (!ownerNameValidation.valid) {
+      newErrors.ownerName = ownerNameValidation.error || "";
+    }
+
+    // Validate phone number
+    const phoneValidation = validatePhoneNumber(formData.contactNumber);
+    if (!phoneValidation.valid) {
+      newErrors.contactNumber = phoneValidation.error || "";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.hotelName || !formData.contactNumber || !formData.ownerName) {
-      toast.error("Please fill in all required fields");
+    if (!validateForm()) {
+      toast.error("Please fix the errors in the form");
       return;
     }
 
-    console.log("Business form submitted:", formData);
-    navigate("/success");
+    // Create FormData for multipart/form-data
+    const submitData = new FormData();
+    if (formData.logo) submitData.append("photo", formData.logo);
+    submitData.append("hotelName", formData.hotelName);
+    if (formData.location) submitData.append("location", formData.location);
+    submitData.append("ownerName", formData.ownerName);
+    submitData.append("contactNumber", formData.contactNumber);
+    if (formData.document) submitData.append("document", formData.document);
+
+    const onSuccess = () => {
+      navigate("/success");
+    };
+
+    if (type === "staff") {
+      createStaff.mutate(submitData, { onSuccess });
+    } else if (type === "kitchen") {
+      createKitchen.mutate(submitData, { onSuccess });
+    } else {
+      createCCG.mutate(submitData, { onSuccess });
+    }
   };
 
   return (
@@ -117,8 +174,17 @@ const BusinessForm = ({ title, subtitle, documentLabel }: BusinessFormProps) => 
               id="hotelName"
               placeholder="Enter hotel/restaurant name"
               value={formData.hotelName}
-              onChange={(e) => setFormData({ ...formData, hotelName: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, hotelName: e.target.value });
+                if (errors.hotelName) {
+                  setErrors({ ...errors, hotelName: "" });
+                }
+              }}
+              className={errors.hotelName ? "border-destructive" : ""}
             />
+            {errors.hotelName && (
+              <p className="text-sm text-destructive">{errors.hotelName}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -137,8 +203,17 @@ const BusinessForm = ({ title, subtitle, documentLabel }: BusinessFormProps) => 
               id="ownerName"
               placeholder="Enter owner's name"
               value={formData.ownerName}
-              onChange={(e) => setFormData({ ...formData, ownerName: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, ownerName: e.target.value });
+                if (errors.ownerName) {
+                  setErrors({ ...errors, ownerName: "" });
+                }
+              }}
+              className={errors.ownerName ? "border-destructive" : ""}
             />
+            {errors.ownerName && (
+              <p className="text-sm text-destructive">{errors.ownerName}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -148,8 +223,17 @@ const BusinessForm = ({ title, subtitle, documentLabel }: BusinessFormProps) => 
               type="tel"
               placeholder="+91 98765 43210"
               value={formData.contactNumber}
-              onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, contactNumber: e.target.value });
+                if (errors.contactNumber) {
+                  setErrors({ ...errors, contactNumber: "" });
+                }
+              }}
+              className={errors.contactNumber ? "border-destructive" : ""}
             />
+            {errors.contactNumber && (
+              <p className="text-sm text-destructive">{errors.contactNumber}</p>
+            )}
           </div>
 
           {/* Document Upload */}
@@ -179,8 +263,15 @@ const BusinessForm = ({ title, subtitle, documentLabel }: BusinessFormProps) => 
 
       {/* Sticky Submit Button */}
       <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 p-4">
-        <Button type="submit" variant="hero" size="xl" className="w-full" onClick={handleSubmit}>
-          Submit Requirement
+        <Button 
+          type="submit" 
+          variant="hero" 
+          size="xl" 
+          className="w-full" 
+          onClick={handleSubmit}
+          disabled={isPending}
+        >
+          {isPending ? "Submitting..." : "Submit Requirement"}
         </Button>
       </div>
     </div>
@@ -192,6 +283,7 @@ export const StaffForm = () => (
     title="Looking For Staff"
     subtitle="Submit your requirement"
     documentLabel="Upload Staff Requirement Document"
+    type="staff"
   />
 );
 
@@ -200,6 +292,7 @@ export const KitchenForm = () => (
     title="Looking For Kitchen Equipment"
     subtitle="Submit your requirement"
     documentLabel="Upload Equipment Requirement Document"
+    type="kitchen"
   />
 );
 
@@ -208,6 +301,7 @@ export const CCGForm = () => (
     title="Looking For CCG"
     subtitle="Cutlery, Crockery & Glassware"
     documentLabel="Upload CCG Requirement Document"
+    type="ccg"
   />
 );
 

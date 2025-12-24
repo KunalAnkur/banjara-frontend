@@ -1,31 +1,47 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useStaffRequirements, useUpdateStaffRequirementStatus, useDeleteStaffRequirement } from "@/hooks/use-staff-requirements";
+import { useKitchenRequirements, useUpdateKitchenRequirementStatus, useDeleteKitchenRequirement } from "@/hooks/use-kitchen-requirements";
+import { useCCGRequirements, useUpdateCCGRequirementStatus, useDeleteCCGRequirement } from "@/hooks/use-ccg-requirements";
+import { useDebounce } from "@/hooks/use-debounce";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Filter, Eye, Download, Building2, ChevronDown } from "lucide-react";
+import { Search, Filter, Eye, Download, Building2, ChevronDown, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { format } from "date-fns";
 
 type StaffStatus = "New" | "Contacted" | "Hired" | "Closed";
 type KitchenStatus = "New" | "Processing" | "Delivered" | "Closed";
 type CCGStatus = "New" | "Processing" | "Delivered" | "Closed";
 
 interface BusinessRequirement {
-  id: number;
+  id: string;
   photo: string | null;
   hotelName: string;
   location: string;
   ownerName: string;
   phone: string;
-  requirements: string;
+  requirements: string | null;
   date: string;
   status: string;
 }
@@ -36,7 +52,14 @@ interface AdminDataTableProps {
   data: BusinessRequirement[];
   statuses: string[];
   statusColors: Record<string, string>;
-  onStatusChange: (id: number, newStatus: string) => void;
+  onStatusChange: (id: string, newStatus: string) => void;
+  onDelete?: (id: string, onSuccess?: () => void) => void;
+  isDeleting?: boolean;
+  isLoading?: boolean;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  statusFilter: string;
+  setStatusFilter: (filter: string) => void;
 }
 
 const defaultStatusColors: Record<string, string> = {
@@ -48,17 +71,27 @@ const defaultStatusColors: Record<string, string> = {
   Closed: "bg-gray-500 text-white",
 };
 
-const AdminDataTable = ({ title, subtitle, data, statuses, statusColors, onStatusChange }: AdminDataTableProps) => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+const AdminDataTable = ({ 
+  title, 
+  subtitle, 
+  data, 
+  statuses, 
+  statusColors, 
+  onStatusChange,
+  onDelete,
+  isDeleting = false,
+  isLoading = false,
+  searchQuery,
+  setSearchQuery,
+  statusFilter,
+  setStatusFilter,
+}: AdminDataTableProps) => {
   const [selectedItem, setSelectedItem] = useState<BusinessRequirement | null>(null);
-
-  const filteredData = data.filter((item) => {
-    const matchesSearch = item.hotelName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          item.location.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
+  
+  
+  // Use debounced search - trigger API call when search changes
+  // The parent component handles the API call with the searchQuery
 
   return (
     <div className="p-6 lg:p-8">
@@ -113,63 +146,94 @@ const AdminDataTable = ({ title, subtitle, data, statuses, statusColors, onStatu
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredData.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell>
-                    <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center overflow-hidden">
-                      {item.photo ? (
-                        <img src={item.photo} alt={item.hotelName} className="w-full h-full object-cover" />
-                      ) : (
-                        <Building2 className="w-5 h-5 text-muted-foreground" />
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-medium">{item.hotelName}</TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground">{item.location}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{item.ownerName}</TableCell>
-                  <TableCell className="hidden xl:table-cell text-muted-foreground">{item.phone}</TableCell>
-                  <TableCell className="hidden lg:table-cell text-muted-foreground">{item.date}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 p-0">
-                          <Badge className={`${statusColors[item.status] || defaultStatusColors[item.status]} cursor-pointer`}>
-                            {item.status}
-                            <ChevronDown className="w-3 h-3 ml-1" />
-                          </Badge>
+              {isLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="w-10 h-10 rounded-lg" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                    <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
+                    <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-28" /></TableCell>
+                    <TableCell className="hidden xl:table-cell"><Skeleton className="h-4 w-28" /></TableCell>
+                    <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-6 w-20" /></TableCell>
+                    <TableCell><Skeleton className="h-8 w-16 ml-auto" /></TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                data.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell>
+                      <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center overflow-hidden">
+                        {item.photo ? (
+                          <img src={item.photo} alt={item.hotelName} className="w-full h-full object-cover" />
+                        ) : (
+                          <Building2 className="w-5 h-5 text-muted-foreground" />
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-medium">{item.hotelName}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{item.location || "-"}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{item.ownerName}</TableCell>
+                    <TableCell className="hidden xl:table-cell text-muted-foreground">{item.phone}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">
+                      {item.date ? format(new Date(item.date), "MMM dd, yyyy") : "-"}
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 p-0">
+                            <Badge className={`${statusColors[item.status] || defaultStatusColors[item.status]} cursor-pointer`}>
+                              {item.status}
+                              <ChevronDown className="w-3 h-3 ml-1" />
+                            </Badge>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {statuses.map((status) => (
+                            <DropdownMenuItem
+                              key={status}
+                              onClick={() => onStatusChange(item.id, status)}
+                              className={item.status === status ? "bg-muted" : ""}
+                            >
+                              <Badge className={statusColors[status] || defaultStatusColors[status]}>{status}</Badge>
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => setSelectedItem(item)}>
+                          <Eye className="w-4 h-4" />
                         </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {statuses.map((status) => (
-                          <DropdownMenuItem
-                            key={status}
-                            onClick={() => onStatusChange(item.id, status)}
-                            className={item.status === status ? "bg-muted" : ""}
+                        {item.requirements && (
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => window.open(item.requirements, '_blank')}
                           >
-                            <Badge className={statusColors[status] || defaultStatusColors[status]}>{status}</Badge>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => setSelectedItem(item)}>
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      {item.requirements && (
-                        <Button variant="ghost" size="icon">
-                          <Download className="w-4 h-4" />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+                            <Download className="w-4 h-4" />
+                          </Button>
+                        )}
+                        {onDelete && (
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => setDeleteItemId(item.id)}
+                            className="text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
 
-          {filteredData.length === 0 && (
+          {!isLoading && data.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
               No requirements found
             </div>
@@ -210,7 +274,7 @@ const AdminDataTable = ({ title, subtitle, data, statuses, statusColors, onStatu
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Submitted On</p>
-                  <p className="font-medium">{selectedItem.date}</p>
+                  <p className="font-medium">{selectedItem.date ? format(new Date(selectedItem.date), "MMM dd, yyyy") : "-"}</p>
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Status</p>
@@ -221,15 +285,49 @@ const AdminDataTable = ({ title, subtitle, data, statuses, statusColors, onStatu
               </div>
 
               {selectedItem.requirements && (
-                <Button variant="secondary" className="w-full">
+                <Button 
+                  variant="secondary" 
+                  className="w-full"
+                  onClick={() => window.open(selectedItem.requirements, '_blank')}
+                >
                   <Download className="w-4 h-4 mr-2" />
-                  Download Requirements ({selectedItem.requirements})
+                  Download Requirements
                 </Button>
               )}
             </div>
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      {onDelete && (
+        <AlertDialog open={!!deleteItemId} onOpenChange={(open) => !open && setDeleteItemId(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete this requirement entry from the system.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (deleteItemId && onDelete) {
+                    onDelete(deleteItemId, () => {
+                      setDeleteItemId(null);
+                    });
+                  }
+                }}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                disabled={isDeleting}
+              >
+                {isDeleting ? "Deleting..." : "Delete"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
     </div>
   );
 };
@@ -243,59 +341,68 @@ const staffStatusColors: Record<string, string> = {
   Closed: "bg-gray-500 text-white",
 };
 
-const initialStaffData: BusinessRequirement[] = [
-  { 
-    id: 1, 
-    photo: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=150&h=150&fit=crop",
-    hotelName: "Grand Palace Hotel", 
-    location: "Mumbai", 
-    ownerName: "Vikram Shah", 
-    phone: "+91 98765 43210", 
-    requirements: "staff_requirements.pdf",
-    date: "2024-01-15", 
-    status: "New" 
-  },
-  { 
-    id: 2, 
-    photo: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=150&h=150&fit=crop",
-    hotelName: "Royal Inn", 
-    location: "Delhi", 
-    ownerName: "Anita Gupta", 
-    phone: "+91 98765 43211", 
-    requirements: "royal_inn_staff.pdf",
-    date: "2024-01-14", 
-    status: "Contacted" 
-  },
-  { 
-    id: 3, 
-    photo: null,
-    hotelName: "Sunset Resort", 
-    location: "Goa", 
-    ownerName: "James D'Souza", 
-    phone: "+91 98765 43212", 
-    requirements: "sunset_staff.pdf",
-    date: "2024-01-13", 
-    status: "New" 
-  },
-];
-
 export const AdminStaff = () => {
-  const [staffData, setStaffData] = useState<BusinessRequirement[]>(initialStaffData);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const limit = 10;
 
-  const handleStatusChange = (id: number, newStatus: string) => {
-    setStaffData(prev => prev.map(item => 
-      item.id === id ? { ...item, status: newStatus } : item
-    ));
+  // Debounce search query to avoid too many API calls
+  const debouncedSearchQuery = useDebounce(searchQuery, 500);
+
+  const { data, isLoading } = useStaffRequirements({
+    page,
+    limit,
+    status: statusFilter === "all" ? undefined : statusFilter,
+    search: debouncedSearchQuery || undefined,
+    sortBy: "createdAt",
+    order: "desc",
+  });
+
+  const updateStatusMutation = useUpdateStaffRequirementStatus();
+  const deleteMutation = useDeleteStaffRequirement();
+
+  const staffData: BusinessRequirement[] = (data?.items || []).map((item) => ({
+    id: item.id,
+    photo: item.photoUrl || null,
+    hotelName: item.hotelName,
+    location: item.location || "",
+    ownerName: item.ownerName,
+    phone: item.contactNumber,
+    requirements: item.requirementsDocUrl || null,
+    date: item.createdAt,
+    status: item.status,
+  }));
+
+  const total = data?.pagination?.total || 0;
+
+  const handleStatusChange = (id: string, newStatus: string) => {
+    updateStatusMutation.mutate({ id, status: newStatus as "New" | "Contacted" | "Hired" | "Closed" });
+  };
+
+  const handleDelete = (id: string, onSuccess?: () => void) => {
+    deleteMutation.mutate(id, {
+      onSuccess: () => {
+        onSuccess?.();
+      },
+    });
   };
 
   return (
     <AdminDataTable 
       title="Staff Requirements" 
-      subtitle={`${staffData.length} total requirements`}
+      subtitle={`${total} total requirements`}
       data={staffData}
       statuses={staffStatuses}
       statusColors={staffStatusColors}
       onStatusChange={handleStatusChange}
+      onDelete={handleDelete}
+      isDeleting={deleteMutation.isPending}
+      isLoading={isLoading}
+      searchQuery={searchQuery}
+      setSearchQuery={setSearchQuery}
+      statusFilter={statusFilter}
+      setStatusFilter={setStatusFilter}
     />
   );
 };
@@ -309,48 +416,68 @@ const kitchenStatusColors: Record<string, string> = {
   Closed: "bg-gray-500 text-white",
 };
 
-const initialKitchenData: BusinessRequirement[] = [
-  { 
-    id: 1, 
-    photo: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=150&h=150&fit=crop",
-    hotelName: "The Oberoi", 
-    location: "Bangalore", 
-    ownerName: "Suresh Menon", 
-    phone: "+91 98765 43210", 
-    requirements: "oberoi_kitchen.pdf",
-    date: "2024-01-15", 
-    status: "New" 
-  },
-  { 
-    id: 2, 
-    photo: null,
-    hotelName: "Cafe Mocha", 
-    location: "Pune", 
-    ownerName: "Ritu Kapoor", 
-    phone: "+91 98765 43211", 
-    requirements: "cafe_kitchen.pdf",
-    date: "2024-01-14", 
-    status: "New" 
-  },
-];
-
 export const AdminKitchen = () => {
-  const [kitchenData, setKitchenData] = useState<BusinessRequirement[]>(initialKitchenData);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const limit = 10;
 
-  const handleStatusChange = (id: number, newStatus: string) => {
-    setKitchenData(prev => prev.map(item => 
-      item.id === id ? { ...item, status: newStatus } : item
-    ));
+  // Debounce search query to avoid too many API calls
+  const debouncedSearchQuery = useDebounce(searchQuery, 500);
+
+  const { data, isLoading } = useKitchenRequirements({
+    page,
+    limit,
+    status: statusFilter === "all" ? undefined : statusFilter,
+    search: debouncedSearchQuery || undefined,
+    sortBy: "createdAt",
+    order: "desc",
+  });
+
+  const updateStatusMutation = useUpdateKitchenRequirementStatus();
+  const deleteMutation = useDeleteKitchenRequirement();
+
+  const kitchenData: BusinessRequirement[] = (data?.items || []).map((item) => ({
+    id: item.id,
+    photo: item.photoUrl || null,
+    hotelName: item.hotelName,
+    location: item.location || "",
+    ownerName: item.ownerName,
+    phone: item.contactNumber,
+    requirements: item.requirementsDocUrl || null,
+    date: item.createdAt,
+    status: item.status,
+  }));
+
+  const total = data?.pagination?.total || 0;
+
+  const handleStatusChange = (id: string, newStatus: string) => {
+    updateStatusMutation.mutate({ id, status: newStatus as "New" | "Processing" | "Delivered" | "Closed" });
+  };
+
+  const handleDelete = (id: string, onSuccess?: () => void) => {
+    deleteMutation.mutate(id, {
+      onSuccess: () => {
+        onSuccess?.();
+      },
+    });
   };
 
   return (
     <AdminDataTable 
       title="Kitchen Equipment" 
-      subtitle={`${kitchenData.length} total requirements`}
+      subtitle={`${total} total requirements`}
       data={kitchenData}
       statuses={kitchenStatuses}
       statusColors={kitchenStatusColors}
       onStatusChange={handleStatusChange}
+      onDelete={handleDelete}
+      isDeleting={deleteMutation.isPending}
+      isLoading={isLoading}
+      searchQuery={searchQuery}
+      setSearchQuery={setSearchQuery}
+      statusFilter={statusFilter}
+      setStatusFilter={setStatusFilter}
     />
   );
 };
@@ -364,59 +491,68 @@ const ccgStatusColors: Record<string, string> = {
   Closed: "bg-gray-500 text-white",
 };
 
-const initialCCGData: BusinessRequirement[] = [
-  { 
-    id: 1, 
-    photo: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=150&h=150&fit=crop",
-    hotelName: "Taj Mahal Palace", 
-    location: "Mumbai", 
-    ownerName: "Rahul Mehra", 
-    phone: "+91 98765 43210", 
-    requirements: "taj_ccg.pdf",
-    date: "2024-01-15", 
-    status: "New" 
-  },
-  { 
-    id: 2, 
-    photo: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=150&h=150&fit=crop",
-    hotelName: "ITC Grand", 
-    location: "Chennai", 
-    ownerName: "Lakshmi Iyer", 
-    phone: "+91 98765 43211", 
-    requirements: "itc_ccg.pdf",
-    date: "2024-01-14", 
-    status: "Processing" 
-  },
-  { 
-    id: 3, 
-    photo: null,
-    hotelName: "Marriott", 
-    location: "Hyderabad", 
-    ownerName: "Arun Reddy", 
-    phone: "+91 98765 43212", 
-    requirements: "marriott_ccg.pdf",
-    date: "2024-01-13", 
-    status: "Delivered" 
-  },
-];
-
 export const AdminCCG = () => {
-  const [ccgData, setCCGData] = useState<BusinessRequirement[]>(initialCCGData);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const limit = 10;
 
-  const handleStatusChange = (id: number, newStatus: string) => {
-    setCCGData(prev => prev.map(item => 
-      item.id === id ? { ...item, status: newStatus } : item
-    ));
+  // Debounce search query to avoid too many API calls
+  const debouncedSearchQuery = useDebounce(searchQuery, 500);
+
+  const { data, isLoading } = useCCGRequirements({
+    page,
+    limit,
+    status: statusFilter === "all" ? undefined : statusFilter,
+    search: debouncedSearchQuery || undefined,
+    sortBy: "createdAt",
+    order: "desc",
+  });
+
+  const updateStatusMutation = useUpdateCCGRequirementStatus();
+  const deleteMutation = useDeleteCCGRequirement();
+
+  const ccgData: BusinessRequirement[] = (data?.items || []).map((item) => ({
+    id: item.id,
+    photo: item.photoUrl || null,
+    hotelName: item.hotelName,
+    location: item.location || "",
+    ownerName: item.ownerName,
+    phone: item.contactNumber,
+    requirements: item.requirementsDocUrl || null,
+    date: item.createdAt,
+    status: item.status,
+  }));
+
+  const total = data?.pagination?.total || 0;
+
+  const handleStatusChange = (id: string, newStatus: string) => {
+    updateStatusMutation.mutate({ id, status: newStatus as "New" | "Processing" | "Delivered" | "Closed" });
+  };
+
+  const handleDelete = (id: string, onSuccess?: () => void) => {
+    deleteMutation.mutate(id, {
+      onSuccess: () => {
+        onSuccess?.();
+      },
+    });
   };
 
   return (
     <AdminDataTable 
       title="CCG Requirements" 
-      subtitle={`${ccgData.length} Cutlery, Crockery & Glassware requirements`}
+      subtitle={`${total} Cutlery, Crockery & Glassware requirements`}
       data={ccgData}
       statuses={ccgStatuses}
       statusColors={ccgStatusColors}
       onStatusChange={handleStatusChange}
+      onDelete={handleDelete}
+      isDeleting={deleteMutation.isPending}
+      isLoading={isLoading}
+      searchQuery={searchQuery}
+      setSearchQuery={setSearchQuery}
+      statusFilter={statusFilter}
+      setStatusFilter={setStatusFilter}
     />
   );
 };
