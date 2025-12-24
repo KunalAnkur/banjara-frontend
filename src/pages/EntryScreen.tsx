@@ -23,14 +23,14 @@ const EntryScreen = () => {
       <div className="px-6 pb-10 space-y-6 relative z-20 -mt-24">
         <div className="space-y-3 text-center">
           <h1 
-            className="text-3xl md:text-4xl font-display font-bold text-foreground opacity-0 animate-fade-up"
-            style={{ animationDelay: "0.3s", animationFillMode: "forwards" }}
+            className="text-3xl md:text-4xl font-display font-bold opacity-0 animate-fade-up"
+            style={{ animationDelay: "0.3s", animationFillMode: "forwards", color: "#fdef34" }}
           >
             Welcome To Banjara
           </h1>
           <p 
-            className="text-lg font-display text-primary opacity-0 animate-fade-up"
-            style={{ animationDelay: "0.4s", animationFillMode: "forwards" }}
+            className="text-lg font-display opacity-0 animate-fade-up"
+            style={{ animationDelay: "0.4s", animationFillMode: "forwards", color: "#967940" }}
           >
             Set Up My Hotel
           </p>
