@@ -5,6 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Upload, Camera, X } from "lucide-react";
 import { toast } from "sonner";
+import { useCreateJobSeeker } from "@/hooks/use-job-seekers";
+import { validatePhoneNumber, validateAge, validateSalary, validateExperience, validateRequired } from "@/utils/validation";
 
 const JobForm = () => {
   const navigate = useNavigate();
@@ -25,6 +27,7 @@ const JobForm = () => {
   });
 
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -43,16 +46,90 @@ const JobForm = () => {
     }
   };
 
+  const { mutate: createJobSeeker, isPending } = useCreateJobSeeker();
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    // Validate required fields
+    const fullNameValidation = validateRequired(formData.fullName, "Full Name");
+    if (!fullNameValidation.valid) {
+      newErrors.fullName = fullNameValidation.error || "";
+    }
+
+    const jobProfileValidation = validateRequired(formData.jobProfile, "Job Profile");
+    if (!jobProfileValidation.valid) {
+      newErrors.jobProfile = jobProfileValidation.error || "";
+    }
+
+    // Validate phone number
+    const phoneValidation = validatePhoneNumber(formData.phone);
+    if (!phoneValidation.valid) {
+      newErrors.phone = phoneValidation.error || "";
+    }
+
+    // Validate age if provided
+    if (formData.age) {
+      const ageValidation = validateAge(formData.age);
+      if (!ageValidation.valid) {
+        newErrors.age = ageValidation.error || "";
+      }
+    }
+
+    // Validate experience if provided
+    if (formData.experience) {
+      const experienceValidation = validateExperience(formData.experience);
+      if (!experienceValidation.valid) {
+        newErrors.experience = experienceValidation.error || "";
+      }
+    }
+
+    // Validate last salary if provided
+    if (formData.lastSalary) {
+      const lastSalaryValidation = validateSalary(formData.lastSalary);
+      if (!lastSalaryValidation.valid) {
+        newErrors.lastSalary = lastSalaryValidation.error || "";
+      }
+    }
+
+    // Validate expected salary if provided
+    if (formData.expectedSalary) {
+      const expectedSalaryValidation = validateSalary(formData.expectedSalary);
+      if (!expectedSalaryValidation.valid) {
+        newErrors.expectedSalary = expectedSalaryValidation.error || "";
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.fullName || !formData.phone || !formData.jobProfile) {
-      toast.error("Please fill in all required fields");
+    if (!validateForm()) {
+      toast.error("Please fix the errors in the form");
       return;
     }
 
-    console.log("Job form submitted:", formData);
-    navigate("/success");
+    // Create FormData for multipart/form-data
+    const submitData = new FormData();
+    if (formData.photo) submitData.append("photo", formData.photo);
+    submitData.append("fullName", formData.fullName);
+    if (formData.age) submitData.append("age", formData.age);
+    if (formData.location) submitData.append("location", formData.location);
+    submitData.append("jobProfile", formData.jobProfile);
+    if (formData.experience) submitData.append("experience", formData.experience);
+    submitData.append("phone", formData.phone);
+    if (formData.lastSalary) submitData.append("lastSalary", formData.lastSalary);
+    if (formData.expectedSalary) submitData.append("expectedSalary", formData.expectedSalary);
+    if (formData.resume) submitData.append("resume", formData.resume);
+
+    createJobSeeker(submitData, {
+      onSuccess: () => {
+        navigate("/success");
+      },
+    });
   };
 
   return (
@@ -115,8 +192,17 @@ const JobForm = () => {
               id="fullName"
               placeholder="Enter your full name"
               value={formData.fullName}
-              onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, fullName: e.target.value });
+                if (errors.fullName) {
+                  setErrors({ ...errors, fullName: "" });
+                }
+              }}
+              className={errors.fullName ? "border-destructive" : ""}
             />
+            {errors.fullName && (
+              <p className="text-sm text-destructive">{errors.fullName}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -125,9 +211,19 @@ const JobForm = () => {
               id="age"
               type="number"
               placeholder="e.g. 25"
+              min="18"
               value={formData.age}
-              onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, age: e.target.value });
+                if (errors.age) {
+                  setErrors({ ...errors, age: "" });
+                }
+              }}
+              className={errors.age ? "border-destructive" : ""}
             />
+            {errors.age && (
+              <p className="text-sm text-destructive">{errors.age}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -146,8 +242,17 @@ const JobForm = () => {
               id="jobProfile"
               placeholder="Enter your job profile (e.g. Chef, Manager)"
               value={formData.jobProfile}
-              onChange={(e) => setFormData({ ...formData, jobProfile: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, jobProfile: e.target.value });
+                if (errors.jobProfile) {
+                  setErrors({ ...errors, jobProfile: "" });
+                }
+              }}
+              className={errors.jobProfile ? "border-destructive" : ""}
             />
+            {errors.jobProfile && (
+              <p className="text-sm text-destructive">{errors.jobProfile}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -156,9 +261,19 @@ const JobForm = () => {
               id="experience"
               type="number"
               placeholder="e.g. 3"
+              min="0"
               value={formData.experience}
-              onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, experience: e.target.value });
+                if (errors.experience) {
+                  setErrors({ ...errors, experience: "" });
+                }
+              }}
+              className={errors.experience ? "border-destructive" : ""}
             />
+            {errors.experience && (
+              <p className="text-sm text-destructive">{errors.experience}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -168,8 +283,17 @@ const JobForm = () => {
               type="tel"
               placeholder="+91 98765 43210"
               value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, phone: e.target.value });
+                if (errors.phone) {
+                  setErrors({ ...errors, phone: "" });
+                }
+              }}
+              className={errors.phone ? "border-destructive" : ""}
             />
+            {errors.phone && (
+              <p className="text-sm text-destructive">{errors.phone}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -178,9 +302,19 @@ const JobForm = () => {
               id="lastSalary"
               type="number"
               placeholder="e.g. 25000"
+              min="0"
               value={formData.lastSalary}
-              onChange={(e) => setFormData({ ...formData, lastSalary: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, lastSalary: e.target.value });
+                if (errors.lastSalary) {
+                  setErrors({ ...errors, lastSalary: "" });
+                }
+              }}
+              className={errors.lastSalary ? "border-destructive" : ""}
             />
+            {errors.lastSalary && (
+              <p className="text-sm text-destructive">{errors.lastSalary}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -189,9 +323,19 @@ const JobForm = () => {
               id="expectedSalary"
               type="number"
               placeholder="e.g. 30000"
+              min="0"
               value={formData.expectedSalary}
-              onChange={(e) => setFormData({ ...formData, expectedSalary: e.target.value })}
+              onChange={(e) => {
+                setFormData({ ...formData, expectedSalary: e.target.value });
+                if (errors.expectedSalary) {
+                  setErrors({ ...errors, expectedSalary: "" });
+                }
+              }}
+              className={errors.expectedSalary ? "border-destructive" : ""}
             />
+            {errors.expectedSalary && (
+              <p className="text-sm text-destructive">{errors.expectedSalary}</p>
+            )}
           </div>
 
           {/* Resume Upload */}
@@ -221,8 +365,15 @@ const JobForm = () => {
 
       {/* Sticky Submit Button */}
       <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 p-4">
-        <Button type="submit" variant="hero" size="xl" className="w-full max-w-lg mx-auto block" onClick={handleSubmit}>
-          Submit Application
+        <Button 
+          type="submit" 
+          variant="hero" 
+          size="xl" 
+          className="w-full max-w-lg mx-auto block text-center justify-center p-0" 
+          onClick={handleSubmit}
+          disabled={isPending}
+        >
+          {isPending ? "Submitting..." : "Submit Application"}
         </Button>
       </div>
     </div>

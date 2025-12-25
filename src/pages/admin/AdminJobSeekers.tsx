@@ -5,112 +5,31 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Search, Filter, Eye, Download, User, ChevronDown } from "lucide-react";
+import { Search, Filter, Eye, Download, User, ChevronDown, Trash2 } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useJobSeekers, useUpdateJobSeekerStatus, useDeleteJobSeeker } from "@/hooks/use-job-seekers";
+import { JobSeeker } from "@/lib/api";
+import { Skeleton } from "@/components/ui/skeleton";
+import { format } from "date-fns";
+import { useDebounce } from "@/hooks/use-debounce";
 
 type JobSeekerStatus = "New" | "Contacted" | "Closed";
-
-interface JobSeeker {
-  id: number;
-  photo: string | null;
-  name: string;
-  age: string;
-  location: string;
-  profile: string;
-  experience: string;
-  phone: string;
-  lastSalary: string;
-  expectedSalary: string;
-  resume: string | null;
-  date: string;
-  status: JobSeekerStatus;
-}
-
-// Mock data with full form fields
-const initialJobSeekers: JobSeeker[] = [
-  { 
-    id: 1, 
-    photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
-    name: "Rajesh Kumar", 
-    age: "28",
-    location: "Mumbai", 
-    profile: "Chef", 
-    experience: "5",
-    phone: "+91 98765 43210", 
-    lastSalary: "35000",
-    expectedSalary: "45000",
-    resume: "rajesh_resume.pdf",
-    date: "2024-01-15", 
-    status: "New" 
-  },
-  { 
-    id: 2, 
-    photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face",
-    name: "Priya Sharma", 
-    age: "24",
-    location: "Delhi", 
-    profile: "Server", 
-    experience: "2",
-    phone: "+91 98765 43211", 
-    lastSalary: "20000",
-    expectedSalary: "28000",
-    resume: "priya_resume.pdf",
-    date: "2024-01-14", 
-    status: "Contacted" 
-  },
-  { 
-    id: 3, 
-    photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face",
-    name: "Amit Patel", 
-    age: "35",
-    location: "Ahmedabad", 
-    profile: "Manager", 
-    experience: "10",
-    phone: "+91 98765 43212", 
-    lastSalary: "60000",
-    expectedSalary: "75000",
-    resume: "amit_resume.pdf",
-    date: "2024-01-13", 
-    status: "Closed" 
-  },
-  { 
-    id: 4, 
-    photo: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
-    name: "Sneha Reddy", 
-    age: "26",
-    location: "Hyderabad", 
-    profile: "Bartender", 
-    experience: "3",
-    phone: "+91 98765 43213", 
-    lastSalary: "25000",
-    expectedSalary: "32000",
-    resume: "sneha_resume.pdf",
-    date: "2024-01-12", 
-    status: "New" 
-  },
-  { 
-    id: 5, 
-    photo: null,
-    name: "Vikram Singh", 
-    age: "30",
-    location: "Jaipur", 
-    profile: "Housekeeping", 
-    experience: "4",
-    phone: "+91 98765 43214", 
-    lastSalary: "18000",
-    expectedSalary: "22000",
-    resume: null,
-    date: "2024-01-11", 
-    status: "New" 
-  },
-];
-
 const jobSeekerStatuses: JobSeekerStatus[] = ["New", "Contacted", "Closed"];
 
 const statusColors: Record<JobSeekerStatus, string> = {
@@ -120,29 +39,48 @@ const statusColors: Record<JobSeekerStatus, string> = {
 };
 
 const AdminJobSeekers = () => {
-  const [jobSeekers, setJobSeekers] = useState<JobSeeker[]>(initialJobSeekers);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedSeeker, setSelectedSeeker] = useState<JobSeeker | null>(null);
+  const [deleteSeekerId, setDeleteSeekerId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const limit = 10;
 
-  const handleStatusChange = (id: number, newStatus: JobSeekerStatus) => {
-    setJobSeekers(prev => prev.map(seeker => 
-      seeker.id === id ? { ...seeker, status: newStatus } : seeker
-    ));
+  // Debounce search query to avoid too many API calls
+  const debouncedSearchQuery = useDebounce(searchQuery, 500);
+
+  const { data, isLoading } = useJobSeekers({
+    page,
+    limit,
+    status: statusFilter === "all" ? undefined : statusFilter,
+    search: debouncedSearchQuery || undefined,
+    sortBy: "createdAt",
+    order: "desc",
+  });
+
+  const updateStatusMutation = useUpdateJobSeekerStatus();
+  const deleteMutation = useDeleteJobSeeker();
+
+  const jobSeekers = data?.items || [];
+  const total = data?.pagination?.total || 0;
+
+  const handleStatusChange = (id: string, newStatus: JobSeekerStatus) => {
+    updateStatusMutation.mutate({ id, status: newStatus });
   };
 
-  const filteredSeekers = jobSeekers.filter((seeker) => {
-    const matchesSearch = seeker.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          seeker.location.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === "all" || seeker.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const handleDelete = (id: string) => {
+    deleteMutation.mutate(id, {
+      onSuccess: () => {
+        setDeleteSeekerId(null);
+      },
+    });
+  };
 
   return (
     <div className="p-6 lg:p-8">
       <div className="mb-8">
         <h1 className="text-2xl lg:text-3xl font-display font-bold text-foreground">Job Seekers</h1>
-        <p className="text-muted-foreground mt-1">{jobSeekers.length} total applications</p>
+        <p className="text-muted-foreground mt-1">{total} total applications</p>
       </div>
 
       {/* Filters */}
@@ -192,64 +130,92 @@ const AdminJobSeekers = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredSeekers.map((seeker) => (
-                <TableRow key={seeker.id}>
-                  <TableCell>
-                    <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
-                      {seeker.photo ? (
-                        <img src={seeker.photo} alt={seeker.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <User className="w-5 h-5 text-muted-foreground" />
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-medium">{seeker.name}</TableCell>
-                  <TableCell className="hidden md:table-cell">{seeker.age} yrs</TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground">{seeker.location}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{seeker.profile}</TableCell>
-                  <TableCell className="hidden lg:table-cell">{seeker.experience} yrs</TableCell>
-                  <TableCell className="hidden xl:table-cell text-muted-foreground">{seeker.phone}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 p-0">
-                          <Badge className={`${statusColors[seeker.status]} cursor-pointer`}>
-                            {seeker.status}
-                            <ChevronDown className="w-3 h-3 ml-1" />
-                          </Badge>
+              {isLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="w-10 h-10 rounded-full" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                    <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-16" /></TableCell>
+                    <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
+                    <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-20" /></TableCell>
+                    <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-16" /></TableCell>
+                    <TableCell className="hidden xl:table-cell"><Skeleton className="h-4 w-28" /></TableCell>
+                    <TableCell><Skeleton className="h-6 w-20" /></TableCell>
+                    <TableCell><Skeleton className="h-8 w-16 ml-auto" /></TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                jobSeekers.map((seeker) => (
+                  <TableRow key={seeker.id}>
+                    <TableCell>
+                      <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
+                        {seeker.photoUrl ? (
+                          <img src={seeker.photoUrl} alt={seeker.fullName} className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="w-5 h-5 text-muted-foreground" />
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-medium">{seeker.fullName}</TableCell>
+                    <TableCell className="hidden md:table-cell">{seeker.age || "-"} {seeker.age ? "yrs" : ""}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{seeker.location || "-"}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{seeker.jobProfile}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{seeker.experienceYears} yrs</TableCell>
+                    <TableCell className="hidden xl:table-cell text-muted-foreground">{seeker.phone}</TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" className="h-8 p-0">
+                            <Badge className={`${statusColors[seeker.status as JobSeekerStatus]} cursor-pointer`}>
+                              {seeker.status}
+                              <ChevronDown className="w-3 h-3 ml-1" />
+                            </Badge>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {jobSeekerStatuses.map((status) => (
+                            <DropdownMenuItem
+                              key={status}
+                              onClick={() => handleStatusChange(seeker.id, status)}
+                              className={seeker.status === status ? "bg-muted" : ""}
+                            >
+                              <Badge className={statusColors[status]}>{status}</Badge>
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button variant="ghost" size="icon" onClick={() => setSelectedSeeker(seeker)}>
+                          <Eye className="w-4 h-4" />
                         </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {jobSeekerStatuses.map((status) => (
-                          <DropdownMenuItem
-                            key={status}
-                            onClick={() => handleStatusChange(seeker.id, status)}
-                            className={seeker.status === status ? "bg-muted" : ""}
+                        {seeker.resumeUrl && (
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => window.open(seeker.resumeUrl, '_blank')}
                           >
-                            <Badge className={statusColors[status]}>{status}</Badge>
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => setSelectedSeeker(seeker)}>
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      {seeker.resume && (
-                        <Button variant="ghost" size="icon">
-                          <Download className="w-4 h-4" />
+                            <Download className="w-4 h-4" />
+                          </Button>
+                        )}
+                        <Button 
+                          variant="ghost" 
+                          size="icon"
+                          onClick={() => setDeleteSeekerId(seeker.id)}
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="w-4 h-4" />
                         </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
 
-          {filteredSeekers.length === 0 && (
+          {!isLoading && jobSeekers.length === 0 && (
             <div className="text-center py-12 text-muted-foreground">
               No job seekers found
             </div>
@@ -267,30 +233,30 @@ const AdminJobSeekers = () => {
             <div className="space-y-4">
               <div className="flex items-center gap-4">
                 <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
-                  {selectedSeeker.photo ? (
-                    <img src={selectedSeeker.photo} alt={selectedSeeker.name} className="w-full h-full object-cover" />
+                  {selectedSeeker.photoUrl ? (
+                    <img src={selectedSeeker.photoUrl} alt={selectedSeeker.fullName} className="w-full h-full object-cover" />
                   ) : (
                     <User className="w-10 h-10 text-muted-foreground" />
                   )}
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg">{selectedSeeker.name}</h3>
-                  <p className="text-muted-foreground">{selectedSeeker.profile}</p>
+                  <h3 className="font-semibold text-lg">{selectedSeeker.fullName}</h3>
+                  <p className="text-muted-foreground">{selectedSeeker.jobProfile}</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Age</p>
-                  <p className="font-medium">{selectedSeeker.age} years</p>
+                  <p className="font-medium">{selectedSeeker.age ? `${selectedSeeker.age} years` : "-"}</p>
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Location</p>
-                  <p className="font-medium">{selectedSeeker.location}</p>
+                  <p className="font-medium">{selectedSeeker.location || "-"}</p>
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Work Experience</p>
-                  <p className="font-medium">{selectedSeeker.experience} years</p>
+                  <p className="font-medium">{selectedSeeker.experienceYears} years</p>
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Phone Number</p>
@@ -298,34 +264,60 @@ const AdminJobSeekers = () => {
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Last Salary</p>
-                  <p className="font-medium">₹{selectedSeeker.lastSalary}/month</p>
+                  <p className="font-medium">{selectedSeeker.lastSalary ? `₹${selectedSeeker.lastSalary}/month` : "-"}</p>
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Expected Salary</p>
-                  <p className="font-medium">₹{selectedSeeker.expectedSalary}/month</p>
+                  <p className="font-medium">{selectedSeeker.expectedSalary ? `₹${selectedSeeker.expectedSalary}/month` : "-"}</p>
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Applied On</p>
-                  <p className="font-medium">{selectedSeeker.date}</p>
+                  <p className="font-medium">{selectedSeeker.createdAt ? format(new Date(selectedSeeker.createdAt), "MMM dd, yyyy") : "-"}</p>
                 </div>
                 <div className="bg-muted/50 p-3 rounded-lg">
                   <p className="text-muted-foreground text-xs">Status</p>
-                  <Badge className={statusColors[selectedSeeker.status]}>
+                  <Badge className={statusColors[selectedSeeker.status as JobSeekerStatus]}>
                     {selectedSeeker.status}
                   </Badge>
                 </div>
               </div>
 
-              {selectedSeeker.resume && (
-                <Button variant="secondary" className="w-full">
+              {selectedSeeker.resumeUrl && (
+                <Button 
+                  variant="secondary" 
+                  className="w-full"
+                  onClick={() => window.open(selectedSeeker.resumeUrl, '_blank')}
+                >
                   <Download className="w-4 h-4 mr-2" />
-                  Download Resume ({selectedSeeker.resume})
+                  Download Resume
                 </Button>
               )}
             </div>
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteSeekerId} onOpenChange={(open) => !open && setDeleteSeekerId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the job seeker entry from the system.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteSeekerId && handleDelete(deleteSeekerId)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

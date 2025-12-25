@@ -2,6 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
+import { useHomeData } from "@/hooks/use-home";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import banjaraLogo from "@/assets/banjara-logo.png";
 import jobReceptionist from "@/assets/job-receptionist.jpeg";
@@ -88,6 +90,7 @@ const ResortCard = ({ name, logo }: ResortCardProps) => (
 const HomeScreen = () => {
   const occupiedRef = useRef<HTMLDivElement>(null);
   const resortsRef = useRef<HTMLDivElement>(null);
+  const { data: homeData, isLoading } = useHomeData();
 
   const categories = [
     {
@@ -120,19 +123,8 @@ const HomeScreen = () => {
     },
   ];
 
-  const occupiedPeople = [
-    { name: "Pankaj Namdev", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face" },
-    { name: "Kiran Yadav", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop&crop=face" },
-    { name: "Nisha", image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face" },
-    { name: "Rahul Singh", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face" },
-  ];
-
-  const verifiedResorts = [
-    { name: "Swaram", logo: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=150&h=150&fit=crop" },
-    { name: "Rudraksh", logo: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=150&h=150&fit=crop" },
-    { name: "Bagicha", logo: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=150&h=150&fit=crop" },
-    { name: "Palm Resort", logo: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=150&h=150&fit=crop" },
-  ];
+  const occupiedPeople = homeData?.occupiedPeople || [];
+  const verifiedResorts = homeData?.verifiedResorts || [];
 
   const scroll = (ref: React.RefObject<HTMLDivElement>, direction: 'left' | 'right') => {
     if (ref.current) {
@@ -190,15 +182,26 @@ const HomeScreen = () => {
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div 
-              ref={occupiedRef}
-              className="flex gap-4 overflow-x-auto scrollbar-hide py-2 px-8"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {occupiedPeople.map((person) => (
-                <PersonCard key={person.name} {...person} />
-              ))}
-            </div>
+            {isLoading ? (
+              <div className="flex gap-4 overflow-x-auto scrollbar-hide py-2 px-8">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="flex flex-col items-center gap-2 min-w-[100px]">
+                    <Skeleton className="w-20 h-20 rounded-full" />
+                    <Skeleton className="w-[90px] h-[32px] rounded-full" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div 
+                ref={occupiedRef}
+                className="flex gap-4 overflow-x-auto scrollbar-hide py-2 px-8"
+                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+              >
+                {occupiedPeople.map((person) => (
+                  <PersonCard key={person.name} {...person} />
+                ))}
+              </div>
+            )}
             <button 
               onClick={() => scroll(occupiedRef, 'right')}
               className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white rounded-full shadow-md flex items-center justify-center"
@@ -225,15 +228,26 @@ const HomeScreen = () => {
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div 
-              ref={resortsRef}
-              className="flex gap-4 overflow-x-auto scrollbar-hide py-2 px-8"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {verifiedResorts.map((resort) => (
-                <ResortCard key={resort.name} {...resort} />
-              ))}
-            </div>
+            {isLoading ? (
+              <div className="flex gap-4 overflow-x-auto scrollbar-hide py-2 px-8">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="flex flex-col items-center gap-2 min-w-[100px]">
+                    <Skeleton className="w-20 h-20 rounded-full" />
+                    <Skeleton className="w-[90px] h-[32px] rounded-full" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div 
+                ref={resortsRef}
+                className="flex gap-4 overflow-x-auto scrollbar-hide py-2 px-8"
+                style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+              >
+                {verifiedResorts.map((resort) => (
+                  <ResortCard key={resort.name} {...resort} />
+                ))}
+              </div>
+            )}
             <button 
               onClick={() => scroll(resortsRef, 'right')}
               className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 bg-white rounded-full shadow-md flex items-center justify-center"
